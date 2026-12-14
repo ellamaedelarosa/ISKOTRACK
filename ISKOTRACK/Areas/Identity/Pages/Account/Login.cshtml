@@ -1,0 +1,92 @@
+@page
+@model ISKOTrack.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Log in";
+    ViewData["Nav"] = "login";
+    ViewData["Bare"] = true;
+
+   
+    var role = Model.Role;
+    var isAdmin = role == "admin";
+}
+
+@if (role == null)
+{
+    <section class="role-pick">
+        <h1>Log in as</h1>
+        <div class="role-grid">
+            <article class="role-card">
+                <h2>Student</h2>
+                <p>Find scholarships, check the deadlines and keep your student profile ready.</p>
+                <a class="btn" asp-page="./Login" asp-route-role="student" asp-route-returnUrl="@Model.ReturnUrl">Continue as Student</a>
+            </article>
+            <article class="role-card">
+                <h2>Admin</h2>
+                <p>Post scholarships, manage them and see the students who registered.</p>
+                <a class="btn secondary" asp-page="./Login" asp-route-role="admin" asp-route-returnUrl="@Model.ReturnUrl">Continue as Admin</a>
+            </article>
+        </div>
+        <p class="role-note">No account yet? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register here</a></p>
+    </section>
+}
+else
+{
+    <section class="auth">
+        <div class="auth-card">
+            <div class="auth-panel">
+                <partial name="_AuthBrand" />
+                @if (!isAdmin)
+                {
+                    <div class="ask">No account yet?</div>
+                    <a class="ghost" asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register here</a>
+                }
+                <a class="again" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Choose another role</a>
+            </div>
+            <div class="auth-form">
+                <div><span class="tag">@(isAdmin ? "Admin login" : "Student login")</span></div>
+                <div><h1>Welcome back!</h1><div class="sub">Sign in to continue</div></div>
+
+                <form id="account" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+                    <input type="hidden" name="Role" value="@role" />
+
+                    <label class="field">@(isAdmin ? "Email" : "PUP email or student number")
+                        <input asp-for="Input.Login" autocomplete="username" aria-required="true" placeholder="@(isAdmin ? "Enter your email" : "Enter your PUP email or student number")" />
+                        <span asp-validation-for="Input.Login" class="field-error"></span>
+                    </label>
+
+                    <label class="field">Password
+                        <input asp-for="Input.Password" autocomplete="current-password" aria-required="true" placeholder="Enter your password" />
+                        <span asp-validation-for="Input.Password" class="field-error"></span>
+                    </label>
+
+                    <div class="options">
+                        <label class="check"><input asp-for="Input.RememberMe" /> Remember me</label>
+                        <a class="link" id="forgot-password" asp-page="./ForgotPassword">Forgot password?</a>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="btn block">Log in</button>
+                </form>
+
+                <div class="links">
+                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
+                </div>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <div class="divider">or</div>
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="external">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn secondary block" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                        }
+                    </form>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

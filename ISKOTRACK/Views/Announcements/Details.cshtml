@@ -1,0 +1,28 @@
+@model ISKOTrack.Models.Announcement
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Announcement";
+    ViewData["Active"] = User.IsInRole("Admin") ? "announcements" : "dashboard";
+    var isAdmin = User.IsInRole("Admin");
+    var author = ApplicationUserExtensions.DisplayName(Model.PostedByUser, true);
+}
+@section Crumbs {
+    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / <a asp-action="Index">Announcements</a> / @Model.Title
+}
+
+<article class="card">
+    <div class="row between">
+        <h2>@Model.Title</h2>
+        @if (isAdmin)
+        {
+            <span class="row tight">
+                <a class="btn secondary small" asp-action="Edit" asp-route-id="@Model.AnnouncementId">Edit</a>
+                <a class="btn danger small" asp-action="Delete" asp-route-id="@Model.AnnouncementId">Delete</a>
+            </span>
+        }
+    </div>
+    <div class="meta">Posted @Model.PostedAtUtc.ToLocalTime().ToString("MMMM d, yyyy h:mm tt") by @author</div>
+    <p class="body-text">@Model.Body</p>
+</article>
+
+<div><a class="link" asp-action="Index">← Back to announcements</a></div>

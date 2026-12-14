@@ -1,0 +1,99 @@
+@* The student profile fields, shared by Create and Edit. The form tag and buttons live in each page.
+   Rules come from "Required Fields & Input Validation Rules" (see Models/FormRules.cs):
+   student number pattern, campus and college from a list, program up to 100 characters,
+   year level 1 to 5, GWA 1.00 to 5.00, income bracket from a list. *@
+@model ISKOTrack.Models.StudentProfile
+@{
+    // New accounts use the PUP student number as their user name: offer it as the starting value.
+    var accountNumber = User.Identity?.Name;
+    var prefill = Model == null
+        && !string.IsNullOrWhiteSpace(accountNumber)
+        && !accountNumber.Contains('@');
+
+    // A value saved before these lists existed stays selectable, so editing never loses it.
+    var campuses = FormRules.Campuses.ToList();
+    if (!string.IsNullOrWhiteSpace(Model?.Campus) && !campuses.Contains(Model.Campus))
+    {
+        campuses.Insert(0, Model.Campus);
+    }
+
+    var colleges = FormRules.Colleges.ToList();
+    if (!string.IsNullOrWhiteSpace(Model?.College) && !colleges.Any(item => item.Code == Model.College))
+    {
+        colleges.Insert(0, new CollegeOption(Model.College, Model.College));
+    }
+
+    var incomes = FormRules.IncomeBrackets.ToList();
+    if (!string.IsNullOrWhiteSpace(Model?.IncomeBracket) && !incomes.Contains(Model.IncomeBracket))
+    {
+        incomes.Insert(0, Model.IncomeBracket);
+    }
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+<p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+<div class="form-grid">
+    <label class="field"><span class="lbl">Student number <span class="req" aria-hidden="true">*</span></span>
+        <input asp-for="StudentNumber" placeholder="e.g. 2025-04611-MN-0" maxlength="20" autocomplete="off" aria-required="true" data-uppercase
+               data-val-required="Enter your PUP student number."
+               value="@(prefill ? accountNumber : Model?.StudentNumber)" />
+        <span class="hint">Format: 4 digits, 5 digits, 2 letters, 1 digit.</span>
+        <span asp-validation-for="StudentNumber" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">Campus <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="Campus" asp-items="@(new SelectList(campuses))" aria-required="true"
+                data-val-required="Select your campus.">
+            <option value="">Select campus</option>
+        </select>
+        <span asp-validation-for="Campus" class="field-error"></span>
+    </label>
+</div>
+
+<div class="form-grid">
+    <label class="field"><span class="lbl">College <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="College" asp-items="@(new SelectList(colleges, nameof(CollegeOption.Code), nameof(CollegeOption.Label)))" aria-required="true"
+                data-val-required="Select your college.">
+            <option value="">Select college</option>
+        </select>
+        <span asp-validation-for="College" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">Program <span class="req" aria-hidden="true">*</span></span>
+        <input asp-for="Program" placeholder="e.g. BSCS or BSIT" maxlength="@FormRules.ProgramMax" aria-required="true"
+               data-val-required="Enter your program, e.g. BSCS."
+               data-val-length="Program must be 100 characters or fewer."
+               data-val-length-max="@FormRules.ProgramMax" />
+        <span asp-validation-for="Program" class="field-error"></span>
+    </label>
+</div>
+
+<div class="form-grid">
+    <label class="field"><span class="lbl">Year level <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="YearLevel" asp-items="@(new SelectList(FormRules.YearLevels))" aria-required="true"
+                data-val-required="Select your year level."
+                data-val-range="Year level must be from 1 to 5."
+                data-val-range-min="@FormRules.YearLevelMin"
+                data-val-range-max="@FormRules.YearLevelMax">
+            <option value="">Select year level</option>
+        </select>
+        <span asp-validation-for="YearLevel" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">GWA <span class="req" aria-hidden="true">*</span></span>
+        <input asp-for="Gwa" inputmode="decimal" placeholder="1.00 to 5.00" aria-required="true"
+               data-val-required="Enter your GWA."
+               data-val-number="Enter your GWA as a number, e.g. 1.75."
+               data-val-range="GWA must be between 1.00 and 5.00."
+               data-val-range-min="1"
+               data-val-range-max="5" />
+        <span class="hint">1.00 is the highest grade, 5.00 the lowest.</span>
+        <span asp-validation-for="Gwa" class="field-error"></span>
+    </label>
+</div>
+
+<label class="field"><span class="lbl">Annual household income <span class="req" aria-hidden="true">*</span></span>
+    <select asp-for="IncomeBracket" asp-items="@(new SelectList(incomes))" aria-required="true"
+            data-val-required="Select your income bracket.">
+        <option value="">Select income bracket</option>
+    </select>
+    <span asp-validation-for="IncomeBracket" class="field-error"></span>
+</label>

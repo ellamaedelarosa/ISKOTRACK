@@ -1,0 +1,28 @@
+@model ISKOTrack.Models.StudentProfile
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Profile details";
+    ViewData["Active"] = "profile";
+}
+@section Crumbs {
+    <a asp-action="Index">Profile Management</a> / Details
+}
+
+<section class="card">
+    <div class="row between">
+        <h2>Your details</h2>
+        <a class="btn secondary small" asp-action="Edit" asp-route-id="@Model.StudentProfileId">Edit profile</a>
+    </div>
+    <dl class="facts">
+        <div><dt>Student number</dt><dd>@Model.StudentNumber</dd></div>
+        @if (!string.IsNullOrEmpty(Model.MemberId)) { <div><dt>Member ID</dt><dd>@Model.MemberId</dd></div> }
+        <div><dt>Campus</dt><dd>@Model.Campus</dd></div>
+        <div><dt>College</dt><dd>@Model.College</dd></div>
+        <div><dt>Program</dt><dd>@Model.Program</dd></div>
+        <div><dt>Year level</dt><dd>@Model.YearLevel</dd></div>
+        <div><dt>GWA</dt><dd>@Model.Gwa.ToString("0.00")</dd></div>
+        <div><dt>Income bracket</dt><dd>@Model.IncomeBracket</dd></div>
+    </dl>
+</section>
+
+<div><a class="link" asp-action="Index">← Back to my profile</a></div>

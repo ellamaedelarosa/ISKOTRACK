@@ -1,0 +1,21 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm email";
+    ViewData["Nav"] = "login";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card">
+        <div class="auth-panel"><partial name="_AuthBrand" /></div>
+        <div class="auth-form">
+            <div><span class="tag">Email</span></div>
+            <div><h1>Confirm email</h1></div>
+            @if (!string.IsNullOrEmpty(Model.StatusMessage))
+            {
+                <div class="alert @(Model.StatusMessage.StartsWith("Error") ? "alert-bad" : "alert-good")" role="status">@Model.StatusMessage</div>
+            }
+            <div class="links"><a asp-page="./Login">Go to log in</a></div>
+        </div>
+    </div>
+</section>

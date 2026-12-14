@@ -1,0 +1,18 @@
+
+@model ISKOTrack.Models.Announcement
+<div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+<p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+<label class="field"><span class="lbl">Title <span class="req" aria-hidden="true">*</span></span>
+    <input asp-for="Title" maxlength="@FormRules.AnnouncementTitleMax" placeholder="e.g. Applications for the CHED scholarship are open" aria-required="true"
+           data-val-required="Enter a title for the announcement."
+           data-val-length="Title must be 200 characters or fewer."
+           data-val-length-max="@FormRules.AnnouncementTitleMax" />
+    <span asp-validation-for="Title" class="field-error"></span>
+</label>
+<label class="field"><span class="lbl">Body <span class="req" aria-hidden="true">*</span></span>
+    <textarea asp-for="Body" rows="7" placeholder="What students need to know" aria-required="true"
+              data-val-required="Write the announcement text."></textarea>
+    <span asp-validation-for="Body" class="field-error"></span>
+</label>

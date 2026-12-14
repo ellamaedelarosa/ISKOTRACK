@@ -1,0 +1,209 @@
+
+@model StudentDashboardViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "dashboard";
+    var profile = Model.Profile;
+
+    string summary;
+    if (Model.Matches.HasProfile)
+    {
+        
+        summary = "You are eligible for " + Model.EligibleCount + (Model.EligibleCount == 1 ? " scholarship" : " scholarships")
+            + " and partially eligible for " + Model.PartialCount + (Model.PartialCount == 1 ? " more." : " more.");
+        if (Model.ClosingSoonCount > 0)
+        {
+            summary += " " + Model.ClosingSoonCount + (Model.ClosingSoonCount == 1 ? " closes" : " close") + " within 7 days.";
+        }
+    }
+    else if (Model.ClosingSoonCount > 0)
+    {
+        summary = Model.ClosingSoonCount + (Model.ClosingSoonCount == 1 ? " scholarship closes" : " scholarships close") + " within 7 days.";
+    }
+    else if (Model.OpenCount > 0)
+    {
+        summary = Model.OpenCount + (Model.OpenCount == 1 ? " scholarship is" : " scholarships are") + " open right now.";
+    }
+    else
+    {
+        summary = "There are no open scholarships right now. Check back soon.";
+    }
+}
+
+<div class="dash-top">
+    <section class="card">
+        <h2>Welcome back, @Model.FirstName</h2>
+        <p class="note">@summary</p>
+        <div class="row">
+            @if (Model.Matches.HasProfile)
+            {
+                <a class="btn" asp-controller="Scholarships" asp-action="Index" asp-route-show="matched">See my matches</a>
+            }
+            else
+            {
+                <a class="btn" asp-controller="Scholarships" asp-action="Index">Browse scholarships</a>
+            }
+            <a class="btn secondary" asp-controller="Applications" asp-action="Index">Track applications</a>
+        </div>
+    </section>
+    <section class="card">
+        <h2>Student profile</h2>
+        @if (profile == null)
+        {
+            <p class="note">Not set up yet. Add your student number, program, year level and GWA.</p>
+            <div><a class="btn" asp-controller="StudentProfiles" asp-action="Create">Set up my profile</a></div>
+        }
+        else
+        {
+            <dl class="facts">
+                <div><dt>Student number</dt><dd>@profile.StudentNumber</dd></div>
+                @if (!string.IsNullOrEmpty(profile.MemberId)) { <div><dt>Member ID</dt><dd>@profile.MemberId</dd></div> }
+                <div><dt>Program</dt><dd>@profile.Program</dd></div>
+                <div><dt>Year level</dt><dd>@profile.YearLevel</dd></div>
+                <div><dt>GWA</dt><dd>@profile.Gwa.ToString("0.00")</dd></div>
+            </dl>
+            <div><a class="link-btn" asp-controller="StudentProfiles" asp-action="Index">Profile Management</a></div>
+        }
+    </section>
+</div>
+
+<div class="stat-grid four">
+    <div class="stat">
+        <div class="l">Eligible matches</div>
+        @if (Model.Matches.HasProfile)
+        {
+            <div class="n">@Model.EligibleCount</div>
+            <div class="s">@Model.PartialCount more partially eligible</div>
+        }
+        else
+        {
+            <div class="n">–</div>
+            <div class="s">Set up your profile to see matches</div>
+        }
+    </div>
+    <div class="stat"><div class="l">Active applications</div><div class="n">@Model.ActiveApplications</div><div class="s">waiting for a decision</div></div>
+    <div class="stat"><div class="l">Closing soon</div><div class="n">@Model.ClosingSoonCount</div><div class="s">within the next 7 days</div></div>
+    <div class="stat"><div class="l">Saved scholarships</div><div class="n">@Model.SavedCount</div><div class="s"><a class="link" asp-controller="SavedScholarships" asp-action="Index">bookmarked for later</a></div></div>
+</div>
+
+<div class="dash-cols">
+    <section class="card">
+        <div class="row between">
+            <h2>Deadlines</h2>
+            <a class="link-btn" asp-controller="Scholarships" asp-action="Index">View all</a>
+        </div>
+        @if (Model.Deadlines.Count == 0)
+        {
+            <p class="note">No open scholarships right now.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.Deadlines)
+                {
+                    <li>
+                        <div class="grow">
+                            <a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@item.ScholarshipId">@item.Title</a>
+                            <div class="meta"><partial name="_DeadlineText" model="item.Deadline" /></div>
+                        </div>
+                        <partial name="_DeadlineChip" model="item.Deadline" />
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card">
+        <div class="row between">
+            <h2>Updates and announcements</h2>
+            <a class="link-btn" asp-controller="Announcements" asp-action="Index">View all</a>
+        </div>
+        @if (Model.Announcements.Count == 0)
+        {
+            <p class="note">No announcements yet.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.Announcements)
+                {
+                    var snippet = item.Body.Length > 90 ? item.Body.Substring(0, 90).TrimEnd() + "…" : item.Body;
+                    <li>
+                        <div class="grow">
+                            <a class="strong" asp-controller="Announcements" asp-action="Details" asp-route-id="@item.AnnouncementId">@item.Title</a>
+                            <div class="meta">@item.PostedAtUtc.ToLocalTime().ToString("MMM d, yyyy") · @snippet</div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card table-card">
+        <div class="row between card-head">
+            <h2>Application tracker</h2>
+            <a class="link-btn" asp-controller="Applications" asp-action="Index">View all</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <caption class="sr-only">Your applications</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Application no.</th>
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Submitted</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentApplications.Count == 0)
+                    {
+                        <tr><td colspan="4" class="empty-row">No applications yet.</td></tr>
+                    }
+                    @foreach (var item in Model.RecentApplications)
+                    {
+                        var number = "APP-" + item.ApplicationId.ToString("D5");
+                        <tr>
+                            <td><a class="strong" asp-controller="Applications" asp-action="Details" asp-route-id="@item.ApplicationId">@number</a></td>
+                            <td>@item.Scholarship?.Title</td>
+                            <td>@item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td>
+                            <td><partial name="_StatusChip" model="item.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="row between">
+            <h2>Available scholarships</h2>
+            <a class="link-btn" asp-controller="Scholarships" asp-action="Index">View all</a>
+        </div>
+        @if (Model.Available.Count == 0)
+        {
+            <p class="note">No open scholarships right now.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.Available)
+                {
+                    <li>
+                        <div class="grow">
+                            <a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@item.ScholarshipId">@item.Title</a>
+                            <div class="meta">@item.Provider</div>
+                        </div>
+                        @{ var match = Model.Matches.For(item.ScholarshipId); }
+                        @if (match != null)
+                        {
+                            <partial name="_MatchChip" model="match.Level" />
+                        }
+                        <a class="btn secondary small" asp-controller="Scholarships" asp-action="Details" asp-route-id="@item.ScholarshipId" aria-label="View @item.Title">View</a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

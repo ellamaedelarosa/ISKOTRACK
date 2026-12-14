@@ -1,0 +1,8 @@
+
+@model string
+@{
+    var large = Model == "lg";
+    var size = large ? 128 : 44;
+    var css = large ? "logo-img lg" : "logo-img";
+}
+<img class="@css" src="~/images/pup-seal.png" alt="" width="@size" height="@size" />

@@ -1,0 +1,28 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Confirm your email";
+    ViewData["Nav"] = "register";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card flip">
+        <div class="auth-panel"><partial name="_AuthBrand" /></div>
+        <div class="auth-form">
+            <div><span class="tag">Almost done</span></div>
+            <div><h1>Confirm your email</h1><div class="sub">Your account is created. One more step before you can log in.</div></div>
+            @if (Model.DisplayConfirmAccountLink)
+            {
+                <div class="alert alert-info">
+                    <span>This site does not send email yet, so the confirmation link is shown here instead.</span>
+                    <a class="link" id="confirm-link" href="@Model.EmailConfirmationUrl">Confirm your account</a>
+                </div>
+            }
+            else
+            {
+                <p class="lead">We sent a confirmation link to <strong>@Model.Email</strong>. Open it, then come back and log in.</p>
+            }
+            <div class="links"><a asp-page="./Login">Go to log in</a></div>
+        </div>
+    </div>
+</section>

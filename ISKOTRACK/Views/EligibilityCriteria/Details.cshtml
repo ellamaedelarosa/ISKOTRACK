@@ -1,0 +1,35 @@
+@* One eligibility rule. (The earlier page for this action showed a scholarship, but the action passes a rule.) *@
+@model ISKOTrack.Models.EligibilityCriterion
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Eligibility rule";
+    ViewData["Active"] = "scholarships";
+    var isAdmin = User.IsInRole("Admin");
+    var text = EligibilityMatcher.Describe(Model);
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">Eligibility rules</a> / Rule
+}
+
+<section class="card narrow-form stack">
+    <div class="row between">
+        <h2>@text</h2>
+        <span class="chip @(Model.IsStrict ? "chip-info" : "chip-neutral")">@(Model.IsStrict ? "Strict" : "Flexible")</span>
+    </div>
+    <dl class="facts">
+        <div><dt>Scholarship</dt><dd>@Model.Scholarship?.Title</dd></div>
+        <div><dt>Field</dt><dd>@EligibilityMatcher.FieldLabel(Model.Field)</dd></div>
+        <div><dt>Comparison</dt><dd>@Model.Operator</dd></div>
+        <div><dt>Value</dt><dd>@Model.RequiredValue</dd></div>
+        <div><dt>If not met</dt><dd>@(Model.IsStrict ? "The student is Not eligible" : "The student is only Partially eligible")</dd></div>
+    </dl>
+    @if (isAdmin)
+    {
+        <div class="form-actions">
+            <a class="btn secondary" asp-action="Edit" asp-route-id="@Model.EligibilityCriteriaId" asp-route-scholarshipId="@Model.ScholarshipId">Edit</a>
+            <a class="btn danger" asp-action="Delete" asp-route-id="@Model.EligibilityCriteriaId" asp-route-scholarshipId="@Model.ScholarshipId">Delete</a>
+        </div>
+    }
+</section>
+
+<div><a class="link" asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">← Back to rules</a></div>

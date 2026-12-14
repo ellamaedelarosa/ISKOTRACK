@@ -1,0 +1,31 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LogoutModel
+@{
+    ViewData["Title"] = "Log out";
+    ViewData["Nav"] = "login";
+    ViewData["Bare"] = true;
+    var signedIn = User.Identity?.IsAuthenticated ?? false;
+}
+<section class="auth">
+    <div class="auth-card">
+        <div class="auth-panel"><partial name="_AuthBrand" /></div>
+        <div class="auth-form">
+            @if (signedIn)
+            {
+                <div><h1>Log out</h1><div class="sub">Do you want to log out of ISKOTrack?</div></div>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="btn block">Log out</button>
+                </form>
+            }
+            else
+            {
+                <div><h1>You are logged out</h1></div>
+                <p class="lead">You have successfully logged out of the application.</p>
+                <div class="row">
+                    <a class="btn" asp-page="./Login">Log in again</a>
+                    <a class="btn secondary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>

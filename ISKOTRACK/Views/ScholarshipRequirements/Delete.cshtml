@@ -1,0 +1,24 @@
+@model ISKOTrack.Models.ScholarshipRequirement
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Delete requirement";
+    ViewData["Active"] = "scholarships";
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">Requirements</a> / Delete
+}
+
+<section class="card narrow-form stack">
+    <h2>Remove this requirement?</h2>
+    <p class="note">Students will no longer be asked for it. This cannot be undone.</p>
+    <dl class="facts">
+        <div><dt>Scholarship</dt><dd>@Model.Scholarship?.Title</dd></div>
+        <div><dt>Document</dt><dd>@Model.Name</dd></div>
+        <div><dt>Files</dt><dd>@FormRules.FileTypesText(Model.AllowedFileTypes) · up to @FormRules.FileSizeText(Model.MaxFileSizeBytes)</dd></div>
+    </dl>
+    <form asp-action="Delete" method="post" class="form-actions">
+        <input type="hidden" asp-for="RequirementId" />
+        <button type="submit" class="btn danger">Remove requirement</button>
+        <a class="btn secondary" asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">Cancel</a>
+    </form>
+</section>

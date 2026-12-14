@@ -1,0 +1,31 @@
+@* The Apply button: Apply, or a disabled "Already Applied" / "Closed" / "Not open yet" / "Not eligible". *@
+@model ISKOTrack.Models.ApplyButtonState
+
+@if (Model.ApplicationId != null)
+{
+    <button type="button" class="btn" disabled aria-disabled="true">Already Applied</button>
+    <a class="link" asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId">View my application</a>
+}
+else if (Model.Unavailable)
+{
+    <button type="button" class="btn" disabled aria-disabled="true">Not accepting applications</button>
+}
+else if (Model.Closed)
+{
+    <button type="button" class="btn" disabled aria-disabled="true">Closed</button>
+    <span class="note">The deadline for this scholarship has passed.</span>
+}
+else if (Model.NotOpenYet)
+{
+    <button type="button" class="btn" disabled aria-disabled="true">Not open yet</button>
+    <span class="note">Applications open on @(Model.OpensOn?.ToString("MMMM d, yyyy")).</span>
+}
+else if (Model.NotEligible)
+{
+    <button type="button" class="btn" disabled aria-disabled="true">Not eligible</button>
+    <span class="note">You do not meet a required rule. See the eligibility rules below.</span>
+}
+else
+{
+    <a class="btn" asp-controller="Applications" asp-action="Create" asp-route-scholarshipId="@Model.ScholarshipId">Apply for this scholarship</a>
+}

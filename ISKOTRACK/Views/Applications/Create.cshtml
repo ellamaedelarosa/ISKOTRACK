@@ -1,0 +1,50 @@
+
+@model ISKOTrack.Models.Scholarship
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Apply";
+    ViewData["Active"] = "applications";
+    var requirements = Model.Requirements.OrderBy(item => item.RequirementId).ToList();
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-controller="Scholarships" asp-action="Details" asp-route-id="@Model.ScholarshipId">@Model.Title</a> / Apply
+}
+
+<section class="card">
+    <div class="meta">@Model.Provider</div>
+    <h2>@Model.Title</h2>
+    <div class="row tight"><partial name="_DeadlineChip" model="Model.Deadline" /> <span class="meta"><partial name="_DeadlineText" model="Model.Deadline" /></span></div>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="body-text">@Model.Description</p>
+    }
+    <p class="note">Your student profile is sent with your application. You can follow its status under Applications.</p>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="stack" novalidate>
+        <input type="hidden" name="scholarshipId" value="@Model.ScholarshipId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+        @if (requirements.Count == 0)
+        {
+            <p class="note">This scholarship does not ask for any documents.</p>
+        }
+        else
+        {
+            <h3>Documents</h3>
+            <p class="req-note"><span class="req" aria-hidden="true">*</span> Required document</p>
+            @foreach (var requirement in requirements)
+            {
+                <partial name="_UploadField" model="@(new UploadFieldState { Requirement = requirement })" />
+            }
+        }
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Submit application</button>
+            <a class="btn secondary" asp-controller="Scholarships" asp-action="Details" asp-route-id="@Model.ScholarshipId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,19 @@
+@page
+@{
+    ViewData["Title"] = "Access denied";
+    ViewData["Nav"] = "login";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card">
+        <div class="auth-panel"><partial name="_AuthBrand" /></div>
+        <div class="auth-form">
+            <div><span class="tag">Access denied</span></div>
+            <div><h1>You do not have access</h1></div>
+            <p class="lead">Your account is not allowed to open this page. If you think this is a mistake, contact the Scholarship Office.</p>
+            <div class="row">
+                <a class="btn" asp-area="" asp-controller="Scholarships" asp-action="Index">Back to scholarships</a>
+            </div>
+        </div>
+    </div>
+</section>

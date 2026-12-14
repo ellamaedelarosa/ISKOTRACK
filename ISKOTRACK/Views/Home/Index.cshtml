@@ -1,0 +1,46 @@
+
+@{
+    ViewData["Title"] = "PUP Scholarship Portal";
+    ViewData["Nav"] = "home";
+    ViewData["Bare"] = true;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="hero" id="home">
+    <div class="hero-copy">
+        <div class="eyebrow-lg">Welcome to the</div>
+        <h1>PUP Scholarship Portal</h1>
+        <div class="product">ISKOTrack</div>
+        <p>Find the scholarships open to you, check every deadline and keep your student profile in one place. Built for PUP students and the Scholarship Office.</p>
+        <div class="actions">
+            @if (signedIn)
+            {
+                <a class="btn" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+            }
+            else
+            {
+                <a class="btn" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+            }
+            <a class="btn secondary" asp-controller="Home" asp-action="Index" asp-fragment="about">About Us</a>
+        </div>
+    </div>
+    <div class="hero-photo"><img src="~/images/campus.jpg" alt="Aerial view of the PUP campus beside the Pasig River" /></div>
+</section>
+
+<section class="feature-row" aria-label="What ISKOTrack does">
+    <article class="feature"><div class="t">Find your scholarships</div><p>Search the list and open any scholarship to see who provides it and what it is about.</p></article>
+    <article class="feature"><div class="t">Know every deadline</div><p>Each scholarship is marked Open, Closing soon or Closed, worked out from its deadline.</p></article>
+    <article class="feature"><div class="t">Keep your profile ready</div><p>Save your student number, program, year level and GWA once, in Profile Management.</p></article>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+    <div class="about-inner">
+        <h2 id="about-title">About Us</h2>
+        <p>ISKOTrack is the scholarship portal of the Polytechnic University of the Philippines. The Scholarship Office posts every scholarship with its provider and deadline, so students can see what is open, what is closing soon and what has already closed.</p>
+        <p>Students register with their PUP student number and keep one student profile. Admins from the Scholarship Office add, edit and remove scholarships and can see who has registered.</p>
+        @if (!signedIn)
+        {
+            <div class="actions"><a class="btn" asp-area="Identity" asp-page="/Account/Login">Log in</a></div>
+        }
+    </div>
+</section>

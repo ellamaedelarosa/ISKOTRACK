@@ -1,0 +1,27 @@
+@model ISKOTrack.Models.Scholarship
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Delete scholarship";
+    ViewData["Active"] = "scholarships";
+}
+@section Crumbs {
+    <a asp-action="Index">Scholarships</a> / Delete
+}
+
+<section class="card narrow-form">
+    <div class="alert alert-warn" role="alert">Are you sure you want to delete this scholarship? This cannot be undone.</div>
+    <dl class="facts">
+        <div><dt>Title</dt><dd>@Model.Title</dd></div>
+        <div><dt>Provider</dt><dd>@Model.Provider</dd></div>
+        <div><dt>Deadline</dt><dd>@Model.Deadline.ToString("MMM d, yyyy")</dd></div>
+    </dl>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="body-text">@Model.Description</p>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.ScholarshipId" method="post" class="form-actions">
+        <input type="hidden" asp-for="ScholarshipId" />
+        <button type="submit" class="btn danger solid">Delete scholarship</button>
+        <a class="btn secondary" asp-action="Index">Cancel</a>
+    </form>
+</section>

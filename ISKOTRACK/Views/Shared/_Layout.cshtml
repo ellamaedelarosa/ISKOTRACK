@@ -1,0 +1,47 @@
+
+@{
+    var title = ViewData["Title"] as string ?? "ISKOTrack";
+    var nav = ViewData["Nav"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>@title · ISKOTrack</title>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="public">
+        <header class="public-head">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="home" aria-label="ISKOTrack home">
+                <partial name="_Logo" model='"sm"' />
+                <span>Polytechnic University<br />of the Philippines</span>
+            </a>
+            <nav aria-label="Main">
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="home" data-spy="home" class="@(nav == "home" ? "active" : null)">Home</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="about" data-spy="about">About Us</a>
+                <partial name="_LoginPartial" />
+            </nav>
+        </header>
+        <main id="main" class="public-body">
+            @if (ViewData["Bare"] is true)
+            {
+                <partial name="_Flash" />
+                @RenderBody()
+            }
+            else
+            {
+                <div class="page">
+                    @if (IsSectionDefined("Crumbs")) { <nav class="crumbs" aria-label="Breadcrumb">@await RenderSectionAsync("Crumbs", required: false)</nav> }
+                    <partial name="_Flash" />
+                    @RenderBody()
+                </div>
+            }
+        </main>
+        <footer class="public-foot">ISKOTrack · Polytechnic University of the Philippines Scholarship Portal</footer>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

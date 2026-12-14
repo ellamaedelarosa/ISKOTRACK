@@ -1,0 +1,157 @@
+@* The admin's Dashboard, laid out like the draft: four numbers, the review queue and the lists. *@
+@model AdminDashboardViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Active"] = "dashboard";
+}
+
+<div class="stat-grid four">
+    <div class="stat"><div class="l">Pending applications</div><div class="n">@Model.PendingApplications</div><div class="s"><a class="link" asp-controller="Applications" asp-action="Index">Open the review queue</a></div></div>
+    <div class="stat"><div class="l">Total active scholarships</div><div class="n">@Model.TotalScholarships</div><div class="s">@Model.ClosingSoonCount closing within 7 days</div></div>
+    <div class="stat"><div class="l">Applications received</div><div class="n">@Model.TotalApplications</div><div class="s">across all scholarships</div></div>
+    <div class="stat"><div class="l">Approved scholars</div><div class="n">@Model.ApprovedScholars</div><div class="s">@Model.ApprovedApplications approved @(Model.ApprovedApplications == 1 ? "application" : "applications")</div></div>
+</div>
+
+<div class="dash-cols">
+    <section class="card">
+        <div class="row between">
+            <h2>Review queue</h2>
+            <a class="link-btn" asp-controller="Applications" asp-action="Index">View all</a>
+        </div>
+        @if (Model.ReviewQueue.Count == 0)
+        {
+            <p class="note">No applications are waiting for a decision.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.ReviewQueue)
+                {
+                    var number = "APP-" + item.ApplicationId.ToString("D5");
+                    <li>
+                        <div class="grow">
+                            <span class="strong">@ApplicationUserExtensions.DisplayName(item.StudentProfile?.User)</span>
+                            <div class="meta">@item.Scholarship?.Title · @item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</div>
+                        </div>
+                        <partial name="_StatusChip" model="item.Status" />
+                        <a class="btn secondary small" asp-controller="Applications" asp-action="Details" asp-route-id="@item.ApplicationId" aria-label="Review application @number">Review</a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card">
+        <div class="row between">
+            <h2>Needs attention</h2>
+            <a class="link-btn" asp-controller="Scholarships" asp-action="Index">Manage scholarships</a>
+        </div>
+        @if (Model.NeedsAttention.Count == 0)
+        {
+            <p class="note">Nothing is closing within the next 7 days.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.NeedsAttention)
+                {
+                    <li>
+                        <div class="grow">
+                            <a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@item.ScholarshipId">@item.Title</a>
+                            <div class="meta">@item.Provider · <partial name="_DeadlineText" model="item.Deadline" /></div>
+                        </div>
+                        <partial name="_DeadlineChip" model="item.Deadline" />
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card">
+        <div class="row between">
+            <h2>Students</h2>
+            <a class="link-btn" asp-controller="Students" asp-action="Index">View students</a>
+        </div>
+        <dl class="facts">
+            <div><dt>Registered</dt><dd>@Model.StudentCount</dd></div>
+            <div><dt>Profiles completed</dt><dd>@Model.ProfileCount</dd></div>
+        </dl>
+    </section>
+
+    <section class="card">
+        <h2>Quick actions</h2>
+        <p class="note">Go to the review queue, post a new scholarship or update the ones already listed.</p>
+        <div class="row">
+            <a class="btn" asp-controller="Applications" asp-action="Index">Review applications</a>
+            <a class="btn secondary" asp-controller="Scholarships" asp-action="Create">New scholarship</a>
+            <a class="btn secondary" asp-controller="Scholarships" asp-action="Index">Manage scholarships</a>
+            <a class="btn secondary" asp-controller="Announcements" asp-action="Create">Post announcement</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="row between">
+            <h2>Announcements</h2>
+            <a class="link-btn" asp-controller="Announcements" asp-action="Index">Manage (@Model.AnnouncementCount)</a>
+        </div>
+        @if (Model.LatestAnnouncements.Count == 0)
+        {
+            <p class="note">No announcements yet. Students see them on their dashboard.</p>
+        }
+        else
+        {
+            <ul class="plain rows">
+                @foreach (var item in Model.LatestAnnouncements)
+                {
+                    <li>
+                        <div class="grow">
+                            <a class="strong" asp-controller="Announcements" asp-action="Details" asp-route-id="@item.AnnouncementId">@item.Title</a>
+                            <div class="meta">@item.PostedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+<section class="card table-card">
+    <div class="row between card-head">
+        <h2>Next deadlines</h2>
+        <a class="link-btn" asp-controller="Scholarships" asp-action="Index">View all</a>
+    </div>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <p class="note pad">No open scholarships. <a class="link" asp-controller="Scholarships" asp-action="Create">Add one</a>.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <caption class="sr-only">Scholarships with the nearest deadlines</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Provider</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Upcoming)
+                    {
+                        <tr>
+                            <td><a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@item.ScholarshipId">@item.Title</a></td>
+                            <td>@item.Provider</td>
+                            <td>@item.Deadline.ToString("MMM d, yyyy")</td>
+                            <td><partial name="_DeadlineChip" model="item.Deadline" /></td>
+                            <td class="actions"><a class="btn secondary small" asp-controller="Scholarships" asp-action="Edit" asp-route-id="@item.ScholarshipId" aria-label="Edit @item.Title">Edit</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

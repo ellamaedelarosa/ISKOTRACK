@@ -1,0 +1,23 @@
+@model ISKOTrack.Models.Announcement
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Delete announcement";
+    ViewData["Active"] = "announcements";
+}
+@section Crumbs {
+    <a asp-action="Index">Announcements</a> / Delete
+}
+
+<section class="card narrow-form stack">
+    <h2>Delete this announcement?</h2>
+    <p class="note">Students will no longer see it. This cannot be undone.</p>
+    <dl class="facts">
+        <div><dt>Title</dt><dd>@Model.Title</dd></div>
+        <div><dt>Text</dt><dd>@Model.Body</dd></div>
+    </dl>
+    <form asp-action="Delete" method="post" class="form-actions">
+        <input type="hidden" asp-for="AnnouncementId" />
+        <button type="submit" class="btn danger">Delete announcement</button>
+        <a class="btn secondary" asp-action="Index">Cancel</a>
+    </form>
+</section>

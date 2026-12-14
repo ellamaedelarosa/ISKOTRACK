@@ -1,0 +1,90 @@
+@model ISKOTrack.Models.Scholarship
+@{
+    var isAdmin = User.IsInRole("Admin");
+    var isStudent = User.IsInRole("Student");
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isSaved = ViewBag.IsSaved is bool saved && saved;
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    Layout = signedIn ? "_AppLayout" : "_Layout";
+    ViewData["Title"] = Model.Title;
+    ViewData["Active"] = "scholarships";
+    ViewData["Nav"] = "scholarships";
+    ViewData["HideTitle"] = true;
+}
+@section Crumbs {
+    <a asp-action="Index">Scholarships</a> / @Model.Title
+}
+
+<section class="card">
+    <div class="detail-title-row">
+        <div class="stack" style="gap:8px;">
+            <div class="meta">@Model.Provider</div>
+            <h1>@Model.Title</h1>
+            <div class="row tight"><partial name="_DeadlineChip" model="Model.Deadline" /></div>
+        </div>
+        @if (isAdmin)
+        {
+            <div class="row tight">
+                <a class="btn secondary small" asp-action="Edit" asp-route-id="@Model.ScholarshipId">Edit</a>
+                <a class="btn danger small" asp-action="Delete" asp-route-id="@Model.ScholarshipId">Delete</a>
+            </div>
+        }
+    </div>
+
+    <dl class="facts">
+        <div><dt>Provider</dt><dd>@Model.Provider</dd></div>
+        @if (Model.AwardAmount != null)
+        {
+            <div><dt>Award amount</dt><dd>PHP @Model.AwardAmount.Value.ToString("N2")</dd></div>
+        }
+        @if (Model.OpensAtUtc != null)
+        {
+            <div><dt>Opens</dt><dd>@Model.OpensAtUtc.Value.ToString("MMMM d, yyyy")</dd></div>
+        }
+        <div><dt>Deadline</dt><dd>@Model.Deadline.ToString("MMMM d, yyyy")</dd></div>
+        <div><dt>Status</dt><dd><partial name="_DeadlineText" model="Model.Deadline" /></dd></div>
+        @if (isAdmin)
+        {
+            <div><dt>Publication</dt><dd><partial name="_PublicationChip" model="Model.PublicationStatus" /></dd></div>
+        }
+    </dl>
+
+    @if (isStudent)
+    {
+        <div class="row">
+            @await Component.InvokeAsync("ApplyButton", new { scholarship = Model })
+            <form asp-controller="SavedScholarships" asp-action="@(isSaved ? "Unsave" : "Save")" method="post" class="inline-form">
+                <input type="hidden" name="scholarshipId" value="@Model.ScholarshipId" />
+                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                <button type="submit" class="btn secondary" aria-pressed="@(isSaved ? "true" : "false")">
+                    <span aria-hidden="true">@(isSaved ? "★" : "☆")</span> @(isSaved ? "Saved" : "Save for later")
+                </button>
+            </form>
+        </div>
+    }
+    else if (!signedIn)
+    {
+        <div class="row">
+            <a class="btn secondary" asp-area="Identity" asp-page="/Account/Login">Log in to apply</a>
+        </div>
+    }
+</section>
+
+<section class="card">
+    <h2>About this scholarship</h2>
+    @if (string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="note">No description has been added yet.</p>
+    }
+    else
+    {
+        <p class="body-text">@Model.Description</p>
+    }
+</section>
+
+@if (signedIn)
+{
+    @await Component.InvokeAsync("ScholarshipRules", new { scholarshipId = Model.ScholarshipId })
+}
+
+<div><a class="link" asp-action="Index">← Back to scholarships</a></div>

@@ -1,0 +1,24 @@
+@model ISKOTrack.Models.StudentProfile
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Delete student profile";
+    ViewData["Active"] = "profile";
+}
+@section Crumbs {
+    <a asp-action="Index">Profile Management</a> / Delete
+}
+
+<section class="card narrow-form">
+    <div class="alert alert-warn" role="alert">Are you sure you want to delete your student profile? This cannot be undone.</div>
+    <dl class="facts">
+        <div><dt>Student number</dt><dd>@Model.StudentNumber</dd></div>
+        @if (!string.IsNullOrEmpty(Model.MemberId)) { <div><dt>Member ID</dt><dd>@Model.MemberId</dd></div> }
+        <div><dt>Program</dt><dd>@Model.Program</dd></div>
+        <div><dt>Year level</dt><dd>@Model.YearLevel</dd></div>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.StudentProfileId" method="post" class="form-actions">
+        <input type="hidden" asp-for="StudentProfileId" />
+        <button type="submit" class="btn danger solid">Delete profile</button>
+        <a class="btn secondary" asp-action="Index">Cancel</a>
+    </form>
+</section>

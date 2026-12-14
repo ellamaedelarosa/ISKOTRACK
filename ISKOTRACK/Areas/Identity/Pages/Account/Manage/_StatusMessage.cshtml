@@ -1,0 +1,5 @@
+@model string
+@if (!string.IsNullOrEmpty(Model))
+{
+    <div class="alert @(Model.StartsWith("Error") ? "alert-bad" : "alert-good")" role="status" style="margin-bottom:16px;">@Model</div>
+}

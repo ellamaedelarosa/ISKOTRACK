@@ -1,0 +1,27 @@
+@model ISKOTrack.Models.Scholarship
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Edit scholarship";
+    ViewData["Active"] = "scholarships";
+}
+@section Crumbs {
+    <a asp-action="Index">Scholarships</a> / Edit
+}
+
+<form asp-action="Edit" asp-route-id="@Model.ScholarshipId" method="post" class="card narrow-form">
+    <input type="hidden" asp-for="ScholarshipId" />
+    <partial name="_Form" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="btn secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@* Draft sections 2 and 3: eligibility rules and required documents, managed on their own pages. *@
+<div class="narrow-form stack">
+    @await Component.InvokeAsync("ScholarshipRules", new { scholarshipId = Model.ScholarshipId, manage = true })
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

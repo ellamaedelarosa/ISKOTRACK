@@ -1,0 +1,54 @@
+
+@model IEnumerable<ISKOTrack.Models.Announcement>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Announcements";
+    ViewData["Active"] = User.IsInRole("Admin") ? "announcements" : "dashboard";
+    var isAdmin = User.IsInRole("Admin");
+    var items = Model.ToList();
+}
+@section Crumbs {
+    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / Announcements
+}
+
+@if (isAdmin)
+{
+    <div class="row between">
+        <p class="note">Announcements appear on every student's dashboard right away.</p>
+        <a class="btn" asp-action="Create">Post announcement</a>
+    </div>
+}
+
+@if (items.Count == 0)
+{
+    <div class="empty-card">
+        <div>@(isAdmin ? "No announcements yet. Post the first one." : "No announcements yet. Check back soon.")</div>
+        @if (isAdmin)
+        {
+            <a class="btn" asp-action="Create">Post announcement</a>
+        }
+    </div>
+}
+else
+{
+    <div class="stack">
+        @foreach (var item in items)
+        {
+            var author = ApplicationUserExtensions.DisplayName(item.PostedByUser, true);
+            <article class="card announcement">
+                <div class="row between">
+                    <h2><a asp-action="Details" asp-route-id="@item.AnnouncementId">@item.Title</a></h2>
+                    @if (isAdmin)
+                    {
+                        <span class="row tight">
+                            <a class="btn secondary small" asp-action="Edit" asp-route-id="@item.AnnouncementId" aria-label="Edit @item.Title">Edit</a>
+                            <a class="btn danger small" asp-action="Delete" asp-route-id="@item.AnnouncementId" aria-label="Delete @item.Title">Delete</a>
+                        </span>
+                    }
+                </div>
+                <p class="body-text clamp">@item.Body</p>
+                <div class="meta">Posted @item.PostedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt") by @author</div>
+            </article>
+        }
+    </div>
+}

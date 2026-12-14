@@ -1,0 +1,25 @@
+@model ISKOTrack.Models.EligibilityCriterion
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Delete eligibility rule";
+    ViewData["Active"] = "scholarships";
+    var text = EligibilityMatcher.Describe(Model);
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">Eligibility rules</a> / Delete
+}
+
+<section class="card narrow-form stack">
+    <h2>Delete this rule?</h2>
+    <p class="note">Students are matched without it from now on. This cannot be undone.</p>
+    <dl class="facts">
+        <div><dt>Scholarship</dt><dd>@Model.Scholarship?.Title</dd></div>
+        <div><dt>Rule</dt><dd>@text</dd></div>
+        <div><dt>If not met</dt><dd>@(Model.IsStrict ? "Not eligible (strict)" : "Partially eligible (flexible)")</dd></div>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.EligibilityCriteriaId" asp-route-scholarshipId="@Model.ScholarshipId" method="post" class="form-actions">
+        <input type="hidden" asp-for="EligibilityCriteriaId" />
+        <button type="submit" class="btn danger">Delete rule</button>
+        <a class="btn secondary" asp-action="Index" asp-route-scholarshipId="@Model.ScholarshipId">Cancel</a>
+    </form>
+</section>

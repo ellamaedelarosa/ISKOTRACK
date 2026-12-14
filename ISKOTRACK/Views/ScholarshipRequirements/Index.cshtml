@@ -1,0 +1,54 @@
+@* The documents a scholarship asks for. Everyone signed in can read; admins add, edit and delete. *@
+@model IEnumerable<ISKOTrack.Models.ScholarshipRequirement>
+@{
+    Layout = "_AppLayout";
+    var scholarship = (ISKOTrack.Models.Scholarship)ViewBag.Scholarship;
+    ViewData["Title"] = "Requirements";
+    ViewData["Active"] = "scholarships";
+    var isAdmin = User.IsInRole("Admin");
+    var items = Model.ToList();
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-controller="Scholarships" asp-action="Details" asp-route-id="@scholarship.ScholarshipId">@scholarship.Title</a> / Requirements
+}
+
+<section class="card">
+    <div class="row between">
+        <h2>@scholarship.Title</h2>
+        @if (isAdmin)
+        {
+            <a class="btn" asp-action="Create" asp-route-scholarshipId="@scholarship.ScholarshipId">Add requirement</a>
+        }
+    </div>
+    @if (items.Count == 0)
+    {
+        <p class="note">@(isAdmin ? "No documents are required yet." : "No documents are required for this scholarship.")</p>
+    }
+    else
+    {
+        <ul class="plain rows">
+            @foreach (var item in items)
+            {
+                var detail = FormRules.FileTypesText(item.AllowedFileTypes) + " · up to " + FormRules.FileSizeText(item.MaxFileSizeBytes);
+                <li>
+                    <div class="grow">
+                        <div class="strong">@item.Name</div>
+                        <div class="meta">@detail</div>
+                    </div>
+                    <span class="chip @(item.IsRequired ? "chip-info" : "chip-neutral")">@(item.IsRequired ? "Required" : "Optional")</span>
+                    @if (isAdmin)
+                    {
+                        <span class="row tight">
+                            <a class="btn secondary small" asp-action="Edit" asp-route-id="@item.RequirementId" aria-label="Edit @item.Name">Edit</a>
+                            <a class="btn danger small" asp-action="Delete" asp-route-id="@item.RequirementId" aria-label="Delete @item.Name">Delete</a>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<div>
+    <a class="link" asp-controller="Scholarships" asp-action="@(isAdmin ? "Edit" : "Details")" asp-route-id="@scholarship.ScholarshipId">← Back to scholarship</a>
+</div>

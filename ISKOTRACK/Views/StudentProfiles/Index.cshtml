@@ -1,0 +1,35 @@
+@using System.Linq
+@model IEnumerable<ISKOTrack.Models.StudentProfile>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Profile Management";
+    ViewData["Active"] = "profile";
+    var profile = Model.FirstOrDefault();
+}
+
+@if (profile == null)
+{
+    <div class="empty-card">
+        <div>You have not created your student profile yet.</div>
+        <a class="btn" asp-action="Create">Create profile</a>
+    </div>
+}
+else
+{
+    <section class="card">
+        <div class="row between">
+            <h2>Your details</h2>
+            <a class="btn secondary small" asp-action="Edit" asp-route-id="@profile.StudentProfileId">Edit profile</a>
+        </div>
+        <dl class="facts">
+            <div><dt>Student number</dt><dd>@profile.StudentNumber</dd></div>
+            @if (!string.IsNullOrEmpty(profile.MemberId)) { <div><dt>Member ID</dt><dd>@profile.MemberId</dd></div> }
+            <div><dt>Campus</dt><dd>@profile.Campus</dd></div>
+            <div><dt>College</dt><dd>@profile.College</dd></div>
+            <div><dt>Program</dt><dd>@profile.Program</dd></div>
+            <div><dt>Year level</dt><dd>@profile.YearLevel</dd></div>
+            <div><dt>GWA</dt><dd>@profile.Gwa.ToString("0.00")</dd></div>
+            <div><dt>Income bracket</dt><dd>@profile.IncomeBracket</dd></div>
+        </dl>
+    </section>
+}

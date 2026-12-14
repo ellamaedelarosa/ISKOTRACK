@@ -1,0 +1,69 @@
+@* One eligibility rule, shared by Add and Edit. A rule has a field (GWA, College, Year level or Income bracket),
+   a comparison (<=, >= or =) and a value. Strict rules must be met; Flexible rules only make a student
+   "Partially eligible". site.js swaps the value box for a list when the field is College, Year level or Income bracket. *@
+@model ISKOTrack.Models.EligibilityCriterion
+@{
+    var currentField = Model.Field ?? string.Empty;
+    var currentValue = Model.RequiredValue ?? string.Empty;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+<p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+<div class="form-grid two">
+    <label class="field"><span class="lbl">Field <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="Field" aria-required="true" data-criterion-field data-val="true" data-val-required="Choose what to compare.">
+            @if (string.IsNullOrEmpty(currentField)) { <option value="">Choose a field</option> }
+            <option value="Gwa" selected="@(currentField == "Gwa")">GWA</option>
+            <option value="College" selected="@(currentField == "College")">College</option>
+            <option value="YearLevel" selected="@(currentField == "YearLevel")">Year level</option>
+            <option value="IncomeBracket" selected="@(currentField == "IncomeBracket")">Annual household income</option>
+        </select>
+        <span asp-validation-for="Field" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">Comparison <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="Operator" aria-required="true" data-criterion-operator data-val="true" data-val-required="Choose a comparison.">
+            @if (string.IsNullOrEmpty(Model.Operator)) { <option value="">Choose a comparison</option> }
+            <option value="<=" selected="@(Model.Operator == "<=")">&lt;= (at most / or better)</option>
+            <option value=">=" selected="@(Model.Operator == ">=")">&gt;= (at least)</option>
+            <option value="=" selected="@(Model.Operator == "=")">= (exactly)</option>
+        </select>
+        <span asp-validation-for="Operator" class="field-error"></span>
+    </label>
+</div>
+
+<label class="field" data-criterion-value>
+    <span class="lbl">Value <span class="req" aria-hidden="true">*</span></span>
+    <input asp-for="RequiredValue" maxlength="100" placeholder="e.g. 2.50" aria-required="true" autocomplete="off"
+           data-criterion-input data-val-required="Enter the value to compare with." />
+    <select data-criterion-select="College" hidden aria-label="College">
+        <option value="">Choose a college</option>
+        @foreach (var college in FormRules.Colleges)
+        {
+            <option value="@college.Code">@college.Label</option>
+        }
+    </select>
+    <select data-criterion-select="YearLevel" hidden aria-label="Year level">
+        <option value="">Choose a year level</option>
+        @foreach (var year in FormRules.YearLevels)
+        {
+            <option value="@year">Year @year</option>
+        }
+    </select>
+    <select data-criterion-select="IncomeBracket" hidden aria-label="Annual household income">
+        <option value="">Choose an income bracket</option>
+        @foreach (var bracket in FormRules.IncomeBrackets)
+        {
+            <option value="@bracket">@bracket</option>
+        }
+    </select>
+    <span class="hint" data-criterion-hint>GWA runs from 1.00 (best) to 5.00. "2.50 or better" is written as &lt;= 2.50.</span>
+    <span class="field-error" data-criterion-error role="alert"></span>
+    <span asp-validation-for="RequiredValue" class="field-error"></span>
+</label>
+
+<fieldset class="field choice-group">
+    <legend class="lbl">If a student does not meet it</legend>
+    <label class="check"><input type="radio" asp-for="IsStrict" value="true" /> <span><strong>Strict:</strong> the student is Not eligible</span></label>
+    <label class="check"><input type="radio" asp-for="IsStrict" value="false" /> <span><strong>Flexible:</strong> the student is only Partially eligible</span></label>
+</fieldset>

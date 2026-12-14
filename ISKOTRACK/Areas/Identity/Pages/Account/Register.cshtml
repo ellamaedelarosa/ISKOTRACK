@@ -1,0 +1,86 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+    ViewData["Nav"] = "register";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card flip compact">
+        <div class="auth-panel">
+            <partial name="_AuthBrand" />
+            <div class="ask">Already have an account?</div>
+            <a class="ghost" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
+        </div>
+        <div class="auth-form">
+            <div class="form-top">
+                <span class="tag">Student Fregistration</span>
+                <h1>Welcome!</h1>
+                <div class="sub">Register with your PUP student number</div>
+            </div>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+                <p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+                <div class="form-grid three" data-limit-group="name" data-limit-max="@FormRules.FullNameMax">
+                    <label class="field"><span class="lbl">First name <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.FirstName" autocomplete="given-name" aria-required="true" maxlength="100" placeholder="Juan" />
+                        <span asp-validation-for="Input.FirstName" class="field-error"></span>
+                    </label>
+                    <label class="field"><span class="lbl">Middle name <span class="hint">(optional)</span></span>
+                        <input asp-for="Input.MiddleName" autocomplete="additional-name" maxlength="100" placeholder="Santos" />
+                        <span asp-validation-for="Input.MiddleName" class="field-error"></span>
+                    </label>
+                    <label class="field"><span class="lbl">Last name <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.LastName" autocomplete="family-name" aria-required="true" maxlength="100" placeholder="Dela Cruz" />
+                        <span asp-validation-for="Input.LastName" class="field-error"></span>
+                    </label>
+                </div>
+                <span class="field-error" data-limit-error="name" role="alert"></span>
+
+                <div class="form-grid two">
+                    <label class="field"><span class="lbl">PUP student number <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.StudentNumber" autocomplete="off" maxlength="20" aria-required="true" placeholder="2025-04611-MN-0" data-uppercase />
+                        <span asp-validation-for="Input.StudentNumber" class="field-error"></span>
+                    </label>
+                    <label class="field"><span class="lbl">Email <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.Email" type="email" autocomplete="email" maxlength="256" aria-required="true" placeholder="name@example.com" />
+                        <span asp-validation-for="Input.Email" class="field-error"></span>
+                    </label>
+                </div>
+
+                <div class="form-grid two">
+                    <label class="field"><span class="lbl">Create password <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.Password" autocomplete="new-password" maxlength="100" aria-required="true" placeholder="At least 8 characters" />
+                        <span asp-validation-for="Input.Password" class="field-error"></span>
+                    </label>
+                    <label class="field"><span class="lbl">Re-type password <span class="req" aria-hidden="true">*</span></span>
+                        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" maxlength="100" aria-required="true" placeholder="Re-type password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+                    </label>
+                </div>
+                <p class="note">@FormRules.PasswordHint</p>
+
+                <button id="registerSubmit" type="submit" class="btn block">Create account</button>
+                <p class="note center">You will confirm your email before you can log in.</p>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="divider">or</div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="external">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn secondary block" name="provider" value="@provider.Name" title="Register using your @provider.DisplayName account">@provider.DisplayName</button>
+                    }
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

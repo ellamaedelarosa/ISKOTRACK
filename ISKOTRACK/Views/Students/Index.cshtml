@@ -1,0 +1,68 @@
+
+@model IEnumerable<StudentRowViewModel>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Students";
+    ViewData["Active"] = "students";
+    var rows = Model.ToList();
+}
+
+@if (rows.Count == 0)
+{
+    <div class="empty-card">
+        <div>No students have registered yet.</div>
+    </div>
+}
+else
+{
+    <div class="card filters">
+        <label class="field">
+            <span class="sr-only">Search students</span>
+            <input type="search" class="search-box" placeholder="Search by name, student number, email or program" data-filter-input="#student-list" data-filter-empty="#student-none" />
+        </label>
+    </div>
+
+    <div class="card table-card">
+        <div class="table-wrap">
+            <table>
+                <caption class="sr-only">Registered students</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Student number</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Program</th>
+                        <th scope="col">Year</th>
+                        <th scope="col">GWA</th>
+                        <th scope="col">Profile</th>
+                    </tr>
+                </thead>
+                <tbody id="student-list">
+                    @foreach (var row in rows)
+                    {
+                        <tr data-search="@((row.Name + " " + row.StudentNumber + " " + row.Email + " " + row.Program).ToLowerInvariant())">
+                            <td><span class="strong">@row.Name</span></td>
+                            <td>@(row.StudentNumber ?? "—")</td>
+                            <td>@row.Email</td>
+                            <td>@(row.Program ?? "—")</td>
+                            <td>@(row.YearLevel?.ToString() ?? "—")</td>
+                            <td>@(row.Gwa?.ToString("0.00") ?? "—")</td>
+                            <td>
+                                @if (row.HasProfile)
+                                {
+                                    <span class="chip chip-good">Complete</span>
+                                }
+                                else
+                                {
+                                    <span class="chip chip-neutral">Not set up</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="empty-card" id="student-none" hidden>No students match your search.</div>
+}

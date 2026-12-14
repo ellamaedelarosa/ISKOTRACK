@@ -1,0 +1,95 @@
+
+@model IEnumerable<ISKOTrack.Models.ScholarshipApplication>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Applications";
+    ViewData["Active"] = "applications";
+    var isAdmin = User.IsInRole("Admin");
+    var list = Model.ToList();
+    string No(int id) => "APP-" + id.ToString("D5");
+    string Short(string? text) => string.IsNullOrWhiteSpace(text) ? "" : (text.Length > 70 ? text.Substring(0, 70).TrimEnd() + "…" : text);
+}
+
+@if (list.Count == 0)
+{
+    <div class="empty-card">
+        @if (isAdmin)
+        {
+            <div class="strong-line">No applications have been submitted yet.</div>
+        }
+        else
+        {
+            <div class="strong-line">You have not applied to any scholarship yet.</div>
+            <div>Applications you submit will be listed here with their status.</div>
+            <a class="btn" asp-controller="Scholarships" asp-action="Index">Browse scholarships</a>
+        }
+    </div>
+}
+else
+{
+    @if (isAdmin)
+    {
+        <div class="card filters">
+            <label class="field">
+                <span class="sr-only">Search applications</span>
+                <input type="search" class="search-box" placeholder="Search by student, student number, scholarship or status" data-filter-input="#app-list" data-filter-empty="#app-none" />
+            </label>
+        </div>
+    }
+
+    <div class="card table-card">
+        <div class="table-wrap">
+            <table class="maroon-head">
+                <caption class="sr-only">@(isAdmin ? "All applications" : "Your applications")</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Application no.</th>
+                        @if (isAdmin)
+                        {
+                            <th scope="col">Student</th>
+                            <th scope="col">Student number</th>
+                        }
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Date submitted</th>
+                        <th scope="col">Status</th>
+                        @if (!isAdmin)
+                        {
+                            <th scope="col">Admin remarks</th>
+                        }
+                        <th scope="col" class="actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody id="app-list">
+                    @foreach (var item in list)
+                    {
+                        var student = ApplicationUserExtensions.DisplayName(item.StudentProfile?.User);
+                        <tr data-search="@((No(item.ApplicationId) + " " + student + " " + item.StudentProfile?.StudentNumber + " " + item.Scholarship?.Title + " " + FormRules.StatusLabel(item.Status)).ToLowerInvariant())">
+                            <td><span class="strong">@No(item.ApplicationId)</span></td>
+                            @if (isAdmin)
+                            {
+                                <td>@student</td>
+                                <td>@item.StudentProfile?.StudentNumber</td>
+                            }
+                            <td>@item.Scholarship?.Title</td>
+                            <td>@item.SubmittedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td>
+                            <td><partial name="_StatusChip" model="item.Status" /></td>
+                            @if (!isAdmin)
+                            {
+                                <td class="remarks" title="@item.AdminRemarks">@(string.IsNullOrWhiteSpace(item.AdminRemarks) ? "—" : Short(item.AdminRemarks))</td>
+                            }
+                            <td class="actions">
+                                <a class="btn secondary small" asp-action="Details" asp-route-id="@item.ApplicationId" aria-label="@(isAdmin ? "Review" : "View") application @No(item.ApplicationId)">@(isAdmin ? "Review" : "View")</a>
+                                @if (!isAdmin && item.IsPending)
+                                {
+                                    <a class="btn secondary small" asp-action="Edit" asp-route-id="@item.ApplicationId" aria-label="Edit application @No(item.ApplicationId)">Edit</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="empty-card" id="app-none" hidden>No applications match your search.</div>
+}

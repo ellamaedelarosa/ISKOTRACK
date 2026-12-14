@@ -1,0 +1,17 @@
+
+@model DateTime
+@{
+    var daysLeft = (Model.Date - DateTime.Today).Days;
+}
+@if (daysLeft < 0)
+{
+    <span class="chip chip-dark">Closed</span>
+}
+else if (daysLeft <= 7)
+{
+    <span class="chip chip-warn">Closing soon</span>
+}
+else
+{
+    <span class="chip chip-good">Open</span>
+}

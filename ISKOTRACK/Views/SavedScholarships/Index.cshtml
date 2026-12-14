@@ -1,0 +1,58 @@
+@* The scholarships a student saved for later. Students only. *@
+@model IEnumerable<ISKOTrack.Models.SavedScholarship>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Saved scholarships";
+    ViewData["Active"] = "scholarships";
+    var items = Model.Where(item => item.Scholarship != null).ToList();
+}
+@section Crumbs {
+    <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / Saved
+}
+
+@if (items.Count == 0)
+{
+    <div class="empty-card">
+        <div>You have no saved scholarships yet. Tap the star on a scholarship to keep it here.</div>
+        <a class="btn" asp-controller="Scholarships" asp-action="Index">Browse scholarships</a>
+    </div>
+}
+else
+{
+    <div class="card table-card">
+        <div class="table-wrap">
+            <table>
+                <caption class="sr-only">Saved scholarships</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Provider</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Saved on</th>
+                        <th scope="col" class="actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        var scholarship = item.Scholarship!;
+                        <tr>
+                            <td><a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@scholarship.ScholarshipId">@scholarship.Title</a></td>
+                            <td>@scholarship.Provider</td>
+                            <td><partial name="_DeadlineChip" model="scholarship.Deadline" /></td>
+                            <td>@item.SavedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td>
+                            <td class="actions">
+                                <a class="btn secondary small" asp-controller="Scholarships" asp-action="Details" asp-route-id="@scholarship.ScholarshipId" aria-label="View @scholarship.Title">View</a>
+                                <form asp-action="Unsave" method="post" class="inline-form">
+                                    <input type="hidden" name="scholarshipId" value="@item.ScholarshipId" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "SavedScholarships")" />
+                                    <button type="submit" class="btn danger small" aria-label="Remove @scholarship.Title from saved">Unsave</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

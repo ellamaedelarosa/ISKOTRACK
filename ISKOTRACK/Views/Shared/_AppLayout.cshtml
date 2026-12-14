@@ -1,0 +1,81 @@
+
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var title = ViewData["Title"] as string ?? "ISKOTrack";
+    var heading = ViewData["PageTitle"] as string ?? title;
+    var active = ViewData["Active"] as string ?? "";
+    var isAdmin = User.IsInRole("Admin");
+
+    // The name the person registered with, never the email address.
+    var me = await UserManager.GetUserAsync(User);
+    var displayName = me.DisplayName(isAdmin);
+    var initials = me.Initials(isAdmin);
+
+    // Pages that belong under another menu item.
+    if (active == "new") { active = "scholarships"; }
+    if (active == "account") { active = "settings"; }
+
+    string Cls(string key) => active == key ? "navlink active" : "navlink";
+    string? Cur(string key) => active == key ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+    <title>@title · ISKOTrack</title>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="app">
+        <aside class="sidebar @(isAdmin ? "admin" : null)">
+            <a class="brand" asp-area="" asp-controller="Dashboard" asp-action="Index" aria-label="ISKOTrack dashboard">
+                <partial name="_Logo" model='"sm"' />
+                <div><div class="brand-name">ISKOTrack</div><div class="brand-sub">@(isAdmin ? "Admin Console" : "PUP Scholarship Portal")</div></div>
+            </a>
+            <nav aria-label="@(isAdmin ? "Admin" : "Student") navigation" style="display:contents;">
+                <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="@Cls("dashboard")" aria-current="@Cur("dashboard")"><partial name="_Icon" model='"grid"' />Dashboard</a>
+                @if (isAdmin)
+                {
+                    <a asp-area="" asp-controller="Applications" asp-action="Index" class="@Cls("applications")" aria-current="@Cur("applications")"><partial name="_Icon" model='"doc"' />Applications</a>
+                    <a asp-area="" asp-controller="Scholarships" asp-action="Index" class="@Cls("scholarships")" aria-current="@Cur("scholarships")"><partial name="_Icon" model='"sch"' />Scholarships</a>
+                    <a asp-area="" asp-controller="Students" asp-action="Index" class="@Cls("students")" aria-current="@Cur("students")"><partial name="_Icon" model='"users"' />Students</a>
+                    <a asp-area="" asp-controller="Announcements" asp-action="Index" class="@Cls("announcements")" aria-current="@Cur("announcements")"><partial name="_Icon" model='"bell"' />Announcements</a>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Applications" asp-action="Index" class="@Cls("applications")" aria-current="@Cur("applications")"><partial name="_Icon" model='"doc"' />Applications</a>
+                    <a asp-area="" asp-controller="Scholarships" asp-action="Index" class="@Cls("scholarships")" aria-current="@Cur("scholarships")"><partial name="_Icon" model='"sch"' />Scholarships</a>
+                    <a asp-area="" asp-controller="StudentProfiles" asp-action="Index" class="@Cls("profile")" aria-current="@Cur("profile")"><partial name="_Icon" model='"card"' />Profile Management</a>
+                }
+                <a asp-area="Identity" asp-page="/Account/Manage/Index" class="@Cls("settings")" aria-current="@Cur("settings")"><partial name="_Icon" model='"gear"' />Settings</a>
+            </nav>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="logout">
+                <button type="submit" class="navlink"><partial name="_Icon" model='"out"' />Log out</button>
+            </form>
+        </aside>
+        <div class="main">
+            <header class="page-head">
+                <div>
+                    @if (IsSectionDefined("Crumbs")) { <nav class="crumbs" aria-label="Breadcrumb">@await RenderSectionAsync("Crumbs", required: false)</nav> }
+                    @if (ViewData["HideTitle"] is not true) { <h1>@heading</h1> }
+                </div>
+                <div class="head-right">
+                    <span class="role-pill @(isAdmin ? "admin" : null)">@(isAdmin ? "Admin" : "Student")</span>
+                    <div class="who">
+                        <span class="avatar" aria-hidden="true">@initials</span>
+                        <span>Welcome, <strong>@displayName</strong></span>
+                    </div>
+                </div>
+            </header>
+            <main id="main">
+                <partial name="_Flash" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

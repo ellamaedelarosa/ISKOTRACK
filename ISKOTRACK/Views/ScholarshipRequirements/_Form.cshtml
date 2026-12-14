@@ -1,0 +1,51 @@
+@* One required document of a scholarship, shared by Add and Edit.
+   Rules: a name (up to 200 characters), the allowed file types (PDF, JPG, PNG) and the biggest file size (up to 5 MB). *@
+@model ISKOTrack.Models.ScholarshipRequirement
+@{
+    // New requirements start as "PDF, JPG or PNG" and 5 MB, the most the rules allow.
+    if (string.IsNullOrWhiteSpace(Model.AllowedFileTypes)) { Model.AllowedFileTypes = "pdf,jpg,png"; }
+    if (Model.MaxFileSizeBytes == null || Model.MaxFileSizeBytes <= 0) { Model.MaxFileSizeBytes = FormRules.MaxFileBytes; }
+
+    // A value saved before these choices existed stays selectable.
+    var typeValue = Model.AllowedFileTypes!.Trim();
+    var typeChoices = FormRules.FileTypeChoices.Select(item => new SelectListItem(item.Label, item.Value)).ToList();
+    if (!typeChoices.Any(item => item.Value == typeValue))
+    {
+        typeChoices.Insert(0, new SelectListItem(FormRules.FileTypesText(typeValue), typeValue));
+    }
+
+    var sizeValue = Model.MaxFileSizeBytes!.Value;
+    var sizeChoices = FormRules.FileSizeChoices.Select(item => new SelectListItem(item.Label, item.Bytes.ToString())).ToList();
+    if (!sizeChoices.Any(item => item.Value == sizeValue.ToString()))
+    {
+        sizeChoices.Insert(0, new SelectListItem(FormRules.FileSizeText(sizeValue), sizeValue.ToString()));
+    }
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+<p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+<label class="field"><span class="lbl">Document name <span class="req" aria-hidden="true">*</span></span>
+    <input asp-for="Name" maxlength="@FormRules.RequirementNameMax" placeholder="e.g. Certificate of Registration (COR)" aria-required="true"
+           data-val-required="Enter the name of the document, e.g. COR."
+           data-val-length="Document name must be 200 characters or fewer."
+           data-val-length-max="@FormRules.RequirementNameMax" />
+    <span asp-validation-for="Name" class="field-error"></span>
+</label>
+
+<div class="form-grid two">
+    <label class="field"><span class="lbl">Allowed file types <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="AllowedFileTypes" asp-items="typeChoices" aria-required="true"></select>
+        <span asp-validation-for="AllowedFileTypes" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">Largest file <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="MaxFileSizeBytes" asp-items="sizeChoices" aria-required="true"></select>
+        <span class="hint">Uploads can be up to 5 MB.</span>
+        <span asp-validation-for="MaxFileSizeBytes" class="field-error"></span>
+    </label>
+</div>
+
+<label class="check">
+    <input asp-for="IsRequired" />
+    <span>Students must upload this document to apply</span>
+</label>

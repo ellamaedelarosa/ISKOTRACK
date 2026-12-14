@@ -1,0 +1,97 @@
+@* The "Eligibility rules" and "Requirements" cards of a scholarship.
+   Students also see whether each rule is met. Admins (Manage) get Add / Edit / Delete.
+   Strict rule = must be met. Flexible rule = missing it only makes a student "Partially eligible". *@
+@model ISKOTrack.Models.ScholarshipRulesState
+
+<section class="card">
+    <div class="row between">
+        <h2>Eligibility rules</h2>
+        @if (Model.Manage)
+        {
+            <a class="btn small" asp-controller="EligibilityCriteria" asp-action="Create" asp-route-scholarshipId="@Model.ScholarshipId">Add rule</a>
+        }
+    </div>
+
+    @if (Model.IsStudent && Model.HasProfile && Model.Match != null)
+    {
+        <p class="match-line">Your match: <partial name="_MatchChip" model="Model.Match.Level" /></p>
+    }
+    else if (Model.IsStudent)
+    {
+        <p class="note">Set up your profile to see how you match. <a class="link" asp-controller="StudentProfiles" asp-action="Create">Set up my profile</a></p>
+    }
+
+    @if (Model.Criteria.Count == 0)
+    {
+        <p class="note">@(Model.Manage ? "No rules yet. Every student can apply until you add one." : "No special rules. Every student can apply.")</p>
+    }
+    else
+    {
+        <ul class="plain rows">
+            @foreach (var rule in Model.Criteria)
+            {
+                var check = Model.Match?.Checks.FirstOrDefault(item => item.Criterion.EligibilityCriteriaId == rule.EligibilityCriteriaId);
+                var text = EligibilityMatcher.Describe(rule);
+                <li>
+                    <div class="grow">
+                        <div class="strong">@text</div>
+                        <div class="meta">@(rule.IsStrict ? "Strict: must be met" : "Flexible: missing it makes a student partially eligible")</div>
+                    </div>
+                    @if (check != null)
+                    {
+                        <span class="chip @(check.Passed ? "chip-good" : "chip-bad")">@(check.Passed ? "Met" : "Not met")</span>
+                    }
+                    else
+                    {
+                        <span class="chip @(rule.IsStrict ? "chip-info" : "chip-neutral")">@(rule.IsStrict ? "Strict" : "Flexible")</span>
+                    }
+                    @if (Model.Manage)
+                    {
+                        <span class="row tight">
+                            <a class="btn secondary small" asp-controller="EligibilityCriteria" asp-action="Edit" asp-route-id="@rule.EligibilityCriteriaId" asp-route-scholarshipId="@Model.ScholarshipId" aria-label="Edit rule: @text">Edit</a>
+                            <a class="btn danger small" asp-controller="EligibilityCriteria" asp-action="Delete" asp-route-id="@rule.EligibilityCriteriaId" asp-route-scholarshipId="@Model.ScholarshipId" aria-label="Delete rule: @text">Delete</a>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="card">
+    <div class="row between">
+        <h2>Requirements</h2>
+        @if (Model.Manage)
+        {
+            <a class="btn small" asp-controller="ScholarshipRequirements" asp-action="Create" asp-route-scholarshipId="@Model.ScholarshipId">Add requirement</a>
+        }
+    </div>
+
+    @if (Model.Requirements.Count == 0)
+    {
+        <p class="note">@(Model.Manage ? "No documents are required yet." : "No documents are required for this scholarship.")</p>
+    }
+    else
+    {
+        <ul class="plain rows">
+            @foreach (var item in Model.Requirements)
+            {
+                var detail = FormRules.FileTypesText(item.AllowedFileTypes) + " · up to " + FormRules.FileSizeText(item.MaxFileSizeBytes);
+                <li>
+                    <div class="grow">
+                        <div class="strong">@item.Name</div>
+                        <div class="meta">@detail</div>
+                    </div>
+                    <span class="chip @(item.IsRequired ? "chip-info" : "chip-neutral")">@(item.IsRequired ? "Required" : "Optional")</span>
+                    @if (Model.Manage)
+                    {
+                        <span class="row tight">
+                            <a class="btn secondary small" asp-controller="ScholarshipRequirements" asp-action="Edit" asp-route-id="@item.RequirementId" aria-label="Edit requirement: @item.Name">Edit</a>
+                            <a class="btn danger small" asp-controller="ScholarshipRequirements" asp-action="Delete" asp-route-id="@item.RequirementId" aria-label="Delete requirement: @item.Name">Delete</a>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

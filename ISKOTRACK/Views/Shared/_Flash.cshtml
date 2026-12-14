@@ -1,0 +1,13 @@
+@* Messages set in a controller with TempData["Success"], TempData["Error"] or TempData["Info"]. *@
+@if (TempData["Success"] is string okMsg)
+{
+    <div class="alert alert-good" role="status">@okMsg</div>
+}
+@if (TempData["Error"] is string errMsg)
+{
+    <div class="alert alert-bad" role="alert">@errMsg</div>
+}
+@if (TempData["Info"] is string infoMsg)
+{
+    <div class="alert alert-info" role="status">@infoMsg</div>
+}

@@ -1,0 +1,17 @@
+
+@model ISKOTrack.Models.MatchLevel
+@{
+    var css = Model switch
+    {
+        MatchLevel.Eligible => "chip-good",
+        MatchLevel.Partial => "chip-warn",
+        _ => "chip-bad"
+    };
+    var text = Model switch
+    {
+        MatchLevel.Eligible => "Eligible",
+        MatchLevel.Partial => "Partially eligible",
+        _ => "Not eligible"
+    };
+}
+<span class="chip @css">@text</span>

@@ -1,0 +1,65 @@
+
+@model ISKOTrack.Models.Scholarship
+<div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+
+<p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+<label class="field"><span class="lbl">Title <span class="req" aria-hidden="true">*</span></span>
+    <input asp-for="Title" placeholder="e.g. Academic Excellence Grant" maxlength="@FormRules.ScholarshipTitleMax" aria-required="true"
+           data-val-required="Enter the scholarship title."
+           data-val-length="Title must be 150 characters or fewer."
+           data-val-length-max="@FormRules.ScholarshipTitleMax" />
+    <span asp-validation-for="Title" class="field-error"></span>
+</label>
+<label class="field"><span class="lbl">Provider <span class="req" aria-hidden="true">*</span></span>
+    <input asp-for="Provider" placeholder="e.g. DOST-SEI or CHED" maxlength="@FormRules.ProviderMax" aria-required="true"
+           data-val-required="Enter who offers this scholarship."
+           data-val-length="Provider must be 100 characters or fewer."
+           data-val-length-max="@FormRules.ProviderMax" />
+    <span asp-validation-for="Provider" class="field-error"></span>
+</label>
+<label class="field"><span class="lbl">Description <span class="req" aria-hidden="true">*</span></span>
+    <textarea asp-for="Description" placeholder="The benefits and scope of the scholarship, and who it is for" aria-required="true"
+              data-val="true"
+              data-val-required="Describe the benefits and scope of the scholarship."></textarea>
+    <span asp-validation-for="Description" class="field-error"></span>
+</label>
+<label class="field" style="max-width:260px;"><span class="lbl">Award amount (PHP) <span class="hint">(optional)</span></span>
+    <input asp-for="AwardAmount" inputmode="decimal" placeholder="e.g. 20000"
+           data-val="true"
+           data-val-number="Enter the amount as a number."
+           data-val-range="Award amount must be greater than 0."
+           data-val-range-min="0.01" data-val-range-max="999999999.99" />
+    <span class="hint">Leave empty when the amount is not fixed.</span>
+    <span asp-validation-for="AwardAmount" class="field-error"></span>
+</label>
+
+<div class="form-grid two">
+    <label class="field"><span class="lbl">Opens on <span class="hint">(optional)</span></span>
+        <input asp-for="OpensAtUtc" id="OpensAtUtc" />
+        <span class="hint">Students can apply from this day. Empty means right away.</span>
+        <span asp-validation-for="OpensAtUtc" class="field-error"></span>
+    </label>
+    <label class="field"><span class="lbl">Deadline <span class="req" aria-hidden="true">*</span></span>
+        <input asp-for="Deadline" aria-required="true" data-after="#OpensAtUtc"
+               data-after-message="The deadline must be after the opening date."
+               data-val-required="Choose the deadline date." />
+        <span class="hint">Applications close at the end of this day.</span>
+        <span class="field-error" data-after-error role="alert"></span>
+        <span asp-validation-for="Deadline" class="field-error"></span>
+    </label>
+</div>
+
+<label class="field" style="max-width:260px;"><span class="lbl">Publication status <span class="req" aria-hidden="true">*</span></span>
+    @{
+        var status = string.IsNullOrEmpty(Model?.PublicationStatus) ? PublicationStatuses.Active : Model.PublicationStatus;
+    }
+    <select asp-for="PublicationStatus" aria-required="true" data-val-required="Choose a publication status.">
+        @foreach (var option in PublicationStatuses.All)
+        {
+            <option value="@option" selected="@(option == status)">@option</option>
+        }
+    </select>
+    <span class="hint">Draft and Inactive scholarships are hidden from students.</span>
+    <span asp-validation-for="PublicationStatus" class="field-error"></span>
+</label>

@@ -1,0 +1,13 @@
+
+@model string
+@{
+    var css = Model switch
+    {
+        ApplicationStatuses.Approved => "chip-good",
+        ApplicationStatuses.Rejected => "chip-bad",
+        ApplicationStatuses.UnderReview => "chip-warn",
+        ApplicationStatuses.Withdrawn => "chip-neutral",
+        _ => "chip-info"
+    };
+}
+<span class="chip @css">@FormRules.StatusLabel(Model)</span>

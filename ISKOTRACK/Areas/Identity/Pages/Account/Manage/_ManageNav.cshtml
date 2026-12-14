@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Authentication
+@inject IAuthenticationSchemeProvider Schemes
+@{
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
+    string Cls(string name) => page.EndsWith("/Manage/" + name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string? Cur(string name) => page.EndsWith("/Manage/" + name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    // Same rule the default UI uses: a login provider counts when it has a display name.
+    var hasExternalLogins = (await Schemes.GetAllSchemesAsync()).Any(s => !string.IsNullOrEmpty(s.DisplayName));
+}
+<nav class="manage-nav" aria-label="Account settings">
+    <a id="profile" asp-page="./Index" class="@Cls("Index")" aria-current="@Cur("Index")">Profile</a>
+    <a id="email" asp-page="./Email" class="@Cls("Email")" aria-current="@Cur("Email")">Email</a>
+    <a id="change-password" asp-page="./ChangePassword" class="@Cls("ChangePassword")" aria-current="@Cur("ChangePassword")">Password</a>
+    @if (hasExternalLogins)
+    {
+        <a id="external-login" asp-page="./ExternalLogins" class="@Cls("ExternalLogins")" aria-current="@Cur("ExternalLogins")">External logins</a>
+    }
+    <a id="two-factor" asp-page="./TwoFactorAuthentication" class="@Cls("TwoFactorAuthentication")" aria-current="@Cur("TwoFactorAuthentication")">Two-factor authentication</a>
+    <a id="personal-data" asp-page="./PersonalData" class="@Cls("PersonalData")" aria-current="@Cur("PersonalData")">Personal data</a>
+</nav>

@@ -1,0 +1,25 @@
+
+@model ISKOTrack.Models.UploadFieldState
+@{
+    var requirement = Model.Requirement;
+    var key = "file_" + requirement.RequirementId;
+    var allowed = ISKOTrack.Services.DocumentStorage.AllowedFor(requirement);
+    var typesText = ISKOTrack.Services.DocumentStorage.DescribeTypes(allowed);
+    var max = ISKOTrack.Services.DocumentStorage.MaxFor(requirement);
+    var maxText = ISKOTrack.Services.DocumentStorage.DescribeSize(max);
+    var accept = string.Join(",", allowed);
+    var types = string.Join(",", new[] { "pdf", "jpg", "png" }.Where(t => allowed.Contains("." + t)));
+    var needed = requirement.IsRequired && Model.Existing == null;
+    var serverErrors = ViewData.ModelState.TryGetValue(key, out var entry) ? entry.Errors.Select(e => e.ErrorMessage).ToList() : new List<string>();
+}
+<label class="field"><span class="lbl">@requirement.Name @if (requirement.IsRequired) { <span class="req" aria-hidden="true">*</span> } else { <span class="hint">(optional)</span> }</span>
+    @if (Model.Existing != null)
+    {
+        <span class="hint">Current file: <a class="link" asp-controller="Applications" asp-action="Document" asp-route-id="@Model.Existing.DocumentId" target="_blank" rel="noopener">@Model.Existing.FileName</a>. Choose a new file only to replace it.</span>
+    }
+    <input type="file" name="@key" accept="@accept" aria-required="@(needed ? "true" : "false")"
+           data-upload data-types="@types" data-max="@max" data-max-text="@maxText" data-types-text="@typesText"
+           data-required="@(needed ? "true" : "false")" data-required-message="Attach your @requirement.Name." />
+    <span class="hint">@typesText, up to @maxText.</span>
+    <span class="field-error" role="alert">@string.Join(" ", serverErrors)</span>
+</label>

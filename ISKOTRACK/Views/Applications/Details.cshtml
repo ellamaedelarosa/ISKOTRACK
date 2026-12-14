@@ -1,0 +1,180 @@
+
+@model ISKOTrack.Models.ScholarshipApplication
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Application details";
+    ViewData["Active"] = "applications";
+    var isAdmin = User.IsInRole("Admin");
+    var number = Model.ReferenceNo;
+    var profile = Model.StudentProfile;
+    var student = ApplicationUserExtensions.DisplayName(profile?.User);
+    var history = Model.StatusHistory.OrderByDescending(item => item.ChangedAtUtc).ToList();
+    var documents = Model.Documents.OrderBy(item => item.RequirementName).ToList();
+
+    
+    var statuses = new List<string>
+    {
+        ApplicationStatuses.Submitted,
+        ApplicationStatuses.UnderReview,
+        ApplicationStatuses.Approved,
+        ApplicationStatuses.Rejected
+    };
+    if (!statuses.Contains(Model.Status))
+    {
+        statuses.Add(Model.Status);
+    }
+}
+@section Crumbs {
+    <a asp-action="Index">Applications</a> / @number
+}
+
+<div class="@(isAdmin ? "dash-cols" : "stack")">
+    <section class="card">
+        <div class="row between">
+            <h2>@Model.Scholarship?.Title</h2>
+            <partial name="_StatusChip" model="Model.Status" />
+        </div>
+        <dl class="facts">
+            <div><dt>Application no.</dt><dd>@number</dd></div>
+            <div><dt>Submitted</dt><dd>@Model.SubmittedAtUtc.ToLocalTime().ToString("MMMM d, yyyy h:mm tt")</dd></div>
+            <div><dt>Provider</dt><dd>@Model.Scholarship?.Provider</dd></div>
+            <div><dt>Status</dt><dd>@FormRules.StatusLabel(Model.Status)</dd></div>
+            @if (!isAdmin)
+            {
+                <div><dt>Student number</dt><dd>@profile?.StudentNumber</dd></div>
+            }
+            <div><dt>Admin remarks</dt><dd>@(string.IsNullOrWhiteSpace(Model.AdminRemarks) ? "None" : Model.AdminRemarks)</dd></div>
+        </dl>
+    </section>
+
+    @if (isAdmin)
+    {
+        <section class="card">
+            <h2>Student profile</h2>
+            <dl class="facts">
+                <div><dt>Student</dt><dd>@student</dd></div>
+                <div><dt>Student number</dt><dd>@profile?.StudentNumber</dd></div>
+                <div><dt>Campus</dt><dd>@profile?.Campus</dd></div>
+                <div><dt>College</dt><dd>@profile?.College</dd></div>
+                <div><dt>Program</dt><dd>@profile?.Program</dd></div>
+                <div><dt>Year level</dt><dd>@profile?.YearLevel</dd></div>
+                <div><dt>GWA</dt><dd>@(profile?.Gwa.ToString("0.00"))</dd></div>
+                <div><dt>Annual household income</dt><dd>@profile?.IncomeBracket</dd></div>
+            </dl>
+        </section>
+    }
+</div>
+
+<section class="card">
+    <div class="row between">
+        <h2>Documents</h2>
+        @if (!isAdmin && Model.IsPending)
+        {
+            <div class="row tight">
+                <a class="btn secondary small" asp-action="Edit" asp-route-id="@Model.ApplicationId">Edit documents</a>
+                <form asp-action="Cancel" asp-route-id="@Model.ApplicationId" method="post" class="inline-form" data-confirm="Cancel this application? You can apply again before the deadline.">
+                    <button type="submit" class="btn danger small">Cancel application</button>
+                </form>
+            </div>
+        }
+    </div>
+    @if (documents.Count == 0)
+    {
+        <p class="note">No documents were uploaded with this application.</p>
+    }
+    else
+    {
+        <ul class="doc-list">
+            @foreach (var document in documents)
+            {
+                <li>
+                    <div class="grow">
+                        <div class="strong">@document.RequirementName</div>
+                        <div class="meta">@document.FileName · @ISKOTrack.Services.DocumentStorage.DescribeSize(document.SizeBytes) · uploaded @document.UploadedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</div>
+                    </div>
+                    <span class="row tight">
+                        <a class="btn secondary small" asp-action="Document" asp-route-id="@document.DocumentId" target="_blank" rel="noopener" aria-label="Open @document.RequirementName in a new tab">Open</a>
+                        <a class="btn secondary small" asp-action="Document" asp-route-id="@document.DocumentId" asp-route-download="true" aria-label="Download @document.RequirementName">Download</a>
+                    </span>
+                    @if (isAdmin)
+                    {
+                        <details class="grow-full">
+                            <summary class="link">Preview</summary>
+                            @if (document.IsImage)
+                            {
+                                <img class="doc-preview" src="@Url.Action("Document", new { id = document.DocumentId })" alt="@document.RequirementName: @document.FileName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <iframe class="doc-preview" src="@Url.Action("Document", new { id = document.DocumentId })" title="@document.RequirementName: @document.FileName"></iframe>
+                            }
+                        </details>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="card">
+    <h2>Status history</h2>
+    @if (history.Count == 0)
+    {
+        <p class="note">No history yet.</p>
+    }
+    else
+    {
+        <ul class="plain rows">
+            @foreach (var entry in history)
+            {
+                var line = (string.IsNullOrWhiteSpace(entry.Remarks) ? "No remarks." : entry.Remarks)
+                    + (isAdmin ? " · by " + ApplicationUserExtensions.DisplayName(entry.ChangedByUser) : "");
+                <li>
+                    <div class="grow">
+                        <div class="strong">@entry.ChangedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</div>
+                        <div class="meta">@line</div>
+                    </div>
+                    <partial name="_StatusChip" model="entry.Status" />
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@if (isAdmin && Model.Status == ApplicationStatuses.Withdrawn)
+{
+    <section class="card">
+        <h2>Update application</h2>
+        <p class="note">The student cancelled this application, so its status can no longer be changed.</p>
+    </section>
+}
+else if (isAdmin)
+{
+    <section class="card">
+        <h2>Update application</h2>
+        <form asp-action="UpdateStatus" method="post" class="stack" novalidate>
+            <input type="hidden" name="id" value="@Model.ApplicationId" />
+            <label class="field"><span class="lbl">Status <span class="req" aria-hidden="true">*</span></span>
+                <select name="status" id="status-select" aria-required="true">
+                    @foreach (var option in statuses)
+                    {
+                        <option value="@option" selected="@(option == Model.Status)">@FormRules.StatusLabel(option)</option>
+                    }
+                </select>
+            </label>
+            <label class="field"><span class="lbl">Admin remarks <span class="hint" data-required-hint>(optional)</span></span>
+                <textarea name="adminRemarks" id="admin-remarks" rows="4" maxlength="@FormRules.RemarksMax"
+                          placeholder="Tell the student why, especially when rejecting."
+                          data-required-when="#status-select"
+                          data-required-value="@ApplicationStatuses.Rejected"
+                          data-required-message="Enter remarks before rejecting, so the student knows why.">@Model.AdminRemarks</textarea>
+                <span class="field-error" role="alert"></span>
+            </label>
+            <div class="form-actions">
+                <button type="submit" class="btn">Update status</button>
+            </div>
+        </form>
+    </section>
+}
+
+<div><a class="link" asp-action="Index">← Back to applications</a></div>
