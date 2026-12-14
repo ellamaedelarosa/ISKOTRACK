@@ -2,7 +2,6 @@
 @model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal.IndexModel
 @{
     ViewData["Title"] = "Profile";
-    // New accounts use the PUP student number as their user name.
     var usesStudentNumber = !string.IsNullOrEmpty(Model.Username) && !Model.Username.Contains('@');
 }
 <partial name="_StatusMessage" model="Model.StatusMessage" />

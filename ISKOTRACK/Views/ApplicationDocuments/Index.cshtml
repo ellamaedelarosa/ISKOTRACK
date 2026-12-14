@@ -1,0 +1,184 @@
+@model ISKOTrack.Models.ApplicationDocumentsViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Application documents";
+    ViewData["Active"] = "applications";
+    var isAdmin = User.IsInRole("Admin");
+    var isStudent = User.IsInRole("Student");
+    var application = Model.Application;
+    var canEdit = isStudent && application.IsPending;
+    var profile = application.StudentProfile;
+    var student = ApplicationUserExtensions.DisplayName(profile?.User);
+    var missingRequired = Model.Requirements.Count(item => item.IsRequired && !Model.Documents.Any(doc => doc.RequirementId == item.RequirementId));
+}
+@section Crumbs {
+    <a asp-controller="Applications" asp-action="Index">Applications</a> / <a asp-controller="Applications" asp-action="Details" asp-route-id="@application.ApplicationId">@application.ReferenceNo</a> / Documents
+}
+
+<section class="card">
+    <div class="row between">
+        <div>
+            <div class="meta">@application.ReferenceNo@(isAdmin ? " · " + student : "")</div>
+            <h2>@application.Scholarship?.Title</h2>
+        </div>
+        <partial name="_StatusChip" model="application.Status" />
+    </div>
+    @if (canEdit)
+    {
+        <p class="note">Upload one file for each requirement: PDF, JPG or PNG, up to 5 MB. You can replace or delete a document until the admin reviews it.</p>
+    }
+    else if (isStudent)
+    {
+        <p class="note">This application is no longer Pending, so the documents can only be viewed.</p>
+    }
+    @if (missingRequired > 0)
+    {
+        <p class="match-line"><span class="chip chip-warn">@missingRequired required @(missingRequired == 1 ? "document" : "documents") missing</span></p>
+    }
+</section>
+
+@if (!Model.Requirements.Any())
+{
+    <section class="card"><p class="note">This scholarship does not ask for any documents.</p></section>
+}
+else
+{
+    foreach (var requirement in Model.Requirements)
+    {
+        var document = Model.Documents.FirstOrDefault(item => item.RequirementId == requirement.RequirementId);
+        var allowed = ISKOTrack.Services.UploadRules.AllowedFor(requirement);
+        var typesText = ISKOTrack.Services.UploadRules.DescribeTypes(allowed);
+        var types = string.Join(",", new[] { "pdf", "jpg", "png" }.Where(t => allowed.Contains("." + t)));
+        var accept = string.Join(",", allowed);
+        var max = ISKOTrack.Services.UploadRules.MaxFor(requirement);
+        var maxText = ISKOTrack.Services.UploadRules.DescribeSize(max);
+        var canUpload = canEdit && (document == null || document.Status == ApplicationDocumentStatuses.Pending);
+        var chipClass = document == null ? "chip-neutral"
+            : document.Status == ApplicationDocumentStatuses.Approved ? "chip-good"
+            : document.Status == ApplicationDocumentStatuses.Rejected ? "chip-bad"
+            : "chip-warn";
+        var chipText = document == null ? "Missing" : document.Status;
+        var statusId = "doc-status-" + (document?.ApplicationDocumentId ?? 0);
+        var remarksId = "doc-remarks-" + (document?.ApplicationDocumentId ?? 0);
+        var hasUploadedTemplate = !string.IsNullOrEmpty(requirement.TemplateStoredFilePath);
+        var isAppForm = requirement.Name.Contains("Application Form", StringComparison.OrdinalIgnoreCase);
+
+        <section class="card">
+            <div class="row between">
+                <div>
+                    <h3>@requirement.Name</h3>
+                    <div class="meta">@(requirement.IsRequired ? "Required" : "Optional") · @typesText, up to @maxText</div>
+                </div>
+                <div class="row tight">
+                    @if (hasUploadedTemplate || isAppForm)
+                    {
+                        <a class="btn secondary small"
+                           asp-controller="ScholarshipRequirements"
+                           asp-action="DownloadTemplate"
+                           asp-route-id="@requirement.RequirementId"
+                           target="_blank"
+                           rel="noopener">
+                            @(hasUploadedTemplate ? "Download template" : "Form template")
+                        </a>
+                    }
+                    <span class="chip @chipClass">@chipText</span>
+                </div>
+            </div>
+
+            @if (document != null)
+            {
+                <ul class="doc-list">
+                    <li>
+                        <div class="grow">
+                            <div class="strong">@document.OriginalFileName</div>
+                            <div class="meta">@ISKOTrack.Services.UploadRules.DescribeSize(document.FileSizeBytes) · uploaded @document.UploadedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</div>
+                        </div>
+                        <div class="row tight">
+                            <a class="btn secondary small" asp-action="Download" asp-route-id="@document.ApplicationDocumentId" asp-route-preview="true" target="_blank" rel="noopener" aria-label="Open @requirement.Name in a new tab">Open</a>
+                            <a class="btn secondary small" asp-action="Download" asp-route-id="@document.ApplicationDocumentId" aria-label="Download @requirement.Name">Download</a>
+                            @if (canUpload)
+                            {
+                                <form asp-action="Delete" method="post" class="inline-form" data-confirm="Delete this document?">
+                                    <input type="hidden" name="id" value="@document.ApplicationDocumentId" />
+                                    <button type="submit" class="btn danger small" aria-label="Delete @requirement.Name">Delete</button>
+                                </form>
+                            }
+                        </div>
+                        @if (isAdmin)
+                        {
+                            <details class="grow-full">
+                                <summary class="link">Preview</summary>
+                                @if (document.IsImage)
+                                {
+                                    <img class="doc-preview" src="@Url.Action("Download", new { id = document.ApplicationDocumentId, preview = true })" alt="@requirement.Name: @document.OriginalFileName" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <iframe class="doc-preview" src="@Url.Action("Download", new { id = document.ApplicationDocumentId, preview = true })" title="@requirement.Name: @document.OriginalFileName"></iframe>
+                                }
+                            </details>
+                        }
+                    </li>
+                </ul>
+
+                @if (document.Status == ApplicationDocumentStatuses.Rejected && !string.IsNullOrWhiteSpace(document.AdminRemarks))
+                {
+                    <div class="alert alert-bad" role="status"><strong>Admin remarks:</strong> @document.AdminRemarks</div>
+                }
+                else if (document.Status == ApplicationDocumentStatuses.Approved && !string.IsNullOrWhiteSpace(document.AdminRemarks))
+                {
+                    <p class="note"><strong>Admin remarks:</strong> @document.AdminRemarks</p>
+                }
+            }
+
+            @if (canUpload)
+            {
+                <form asp-action="Upload" method="post" enctype="multipart/form-data" class="stack" novalidate>
+                    <input type="hidden" name="applicationId" value="@application.ApplicationId" />
+                    <input type="hidden" name="requirementId" value="@requirement.RequirementId" />
+                    <label class="field"><span class="lbl">@(document == null ? "Choose a file" : "Replace with a new file")</span>
+                        <input type="file" name="file" accept="@accept" aria-required="true"
+                               data-upload data-types="@types" data-max="@max" data-max-text="@maxText" data-types-text="@typesText"
+                               data-required="true" data-required-message="Please select a document." />
+                        <span class="field-error" role="alert"></span>
+                    </label>
+                    <div class="form-actions"><button type="submit" class="btn small">@(document == null ? "Upload" : "Replace")</button></div>
+                </form>
+            }
+            else if (isStudent && document != null && document.Status != ApplicationDocumentStatuses.Pending)
+            {
+                <p class="note">This document was @document.Status.ToLowerInvariant() and can no longer be replaced.</p>
+            }
+
+            @if (isAdmin && document != null)
+            {
+                <form asp-action="Review" method="post" class="stack" novalidate>
+                    <input type="hidden" name="id" value="@document.ApplicationDocumentId" />
+                    <div class="form-grid two">
+                        <label class="field"><span class="lbl">Document status <span class="req" aria-hidden="true">*</span></span>
+                            <select name="status" id="@statusId" aria-required="true">
+                                <option value="@ApplicationDocumentStatuses.Pending" selected="@(document.Status == ApplicationDocumentStatuses.Pending)">Pending</option>
+                                <option value="@ApplicationDocumentStatuses.Approved" selected="@(document.Status == ApplicationDocumentStatuses.Approved)">Approved</option>
+                                <option value="@ApplicationDocumentStatuses.Rejected" selected="@(document.Status == ApplicationDocumentStatuses.Rejected)">Rejected</option>
+                            </select>
+                        </label>
+                        <label class="field"><span class="lbl">Remarks <span class="hint" data-required-hint>(required if rejected)</span></span>
+                            <input type="text" name="adminRemarks" id="@remarksId" maxlength="@FormRules.RemarksMax"
+                                   value="@document.AdminRemarks"
+                                   placeholder="Explain why, especially when rejecting."
+                                   data-required-when="#@statusId"
+                                   data-required-value="@ApplicationDocumentStatuses.Rejected"
+                                   data-required-message="Enter remarks before rejecting this document." />
+                            <span class="field-error" role="alert"></span>
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn small">Save review</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+}
+
+<div><a class="link" asp-controller="Applications" asp-action="Details" asp-route-id="@application.ApplicationId">← Back to application</a></div>

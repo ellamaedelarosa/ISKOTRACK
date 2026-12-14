@@ -1,21 +1,15 @@
 namespace ISKOTrack.Models
 {
-    // One place for the input rules from "Required Fields & Input Validation Rules".
-    // The forms read their choices and patterns from here, so a change is made once.
     public record CollegeOption(string Code, string Label);
 
     public static class FormRules
     {
-        // ---------- A. Account ----------
-
-        // Letters (including accented ones such as ñ), spaces, periods and hyphens only.
         public const string NamePattern =
             @"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .\-]*$";
 
         public const string NameMessage =
             "Use letters, spaces, periods and hyphens only.";
 
-        // The full name (first + middle + last, joined by spaces) may be at most this long.
         public const int FullNameMax = 100;
 
         public const string EmailPattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
@@ -23,7 +17,6 @@ namespace ISKOTrack.Models
         public const string EmailMessage =
             "Enter a valid email address, e.g. name@example.com.";
 
-        // At least 8 characters with uppercase, lowercase, number and symbol.
         public const int PasswordMin = 8;
 
         public const string PasswordPattern =
@@ -38,8 +31,6 @@ namespace ISKOTrack.Models
         public const string PasswordHint =
             "Password: at least 8 characters with uppercase, lowercase, number and symbol.";
 
-        // ---------- B. Student profile ----------
-
         public const int ProgramMax = 100;
 
         public const int YearLevelMin = 1;
@@ -47,7 +38,6 @@ namespace ISKOTrack.Models
 
         public static readonly int[] YearLevels = { 1, 2, 3, 4, 5 };
 
-        // PUP campuses. The stored value is the text shown.
         public static readonly string[] Campuses =
         {
             "Sta. Mesa",
@@ -74,8 +64,6 @@ namespace ISKOTrack.Models
             "Unisan"
         };
 
-        // PUP college codes. The stored value is the code.
-        // CEA is in the group's rules document; the official PUP codes CE and CADBE are listed too.
         public static readonly CollegeOption[] Colleges =
         {
             new("CAF", "CAF – College of Accountancy and Finance"),
@@ -96,7 +84,6 @@ namespace ISKOTrack.Models
             new("ITECH", "ITECH – Institute of Technology")
         };
 
-        // Annual household income brackets.
         public static readonly string[] IncomeBrackets =
         {
             "Below PHP 100,000",
@@ -106,16 +93,11 @@ namespace ISKOTrack.Models
             "Above PHP 500,000"
         };
 
-        // ---------- C. Scholarship ----------
-
         public const int ScholarshipTitleMax = 150;
         public const int ProviderMax = 100;
 
-        // ---------- Requirements (documents students must upload) ----------
-
         public const int RequirementNameMax = 200;
 
-        // The file types and the biggest size the rules document allows: .pdf, .jpg, .png and 5 MB.
         public const int MaxFileBytes = 5 * 1024 * 1024;
 
         public static readonly (string Value, string Label)[] FileTypeChoices =
@@ -132,7 +114,6 @@ namespace ISKOTrack.Models
             (5 * 1024 * 1024, "5 MB")
         };
 
-        // "pdf,jpg,png" -> "PDF, JPG, PNG"
         public static string FileTypesText(string? types)
         {
             if (string.IsNullOrWhiteSpace(types))
@@ -145,7 +126,6 @@ namespace ISKOTrack.Models
                 .Select(item => item.Trim().TrimStart('.').ToUpperInvariant()));
         }
 
-        // 5242880 -> "5 MB"
         public static string FileSizeText(int? bytes)
         {
             if (bytes == null || bytes <= 0)
@@ -166,16 +146,10 @@ namespace ISKOTrack.Models
             return bytes + " bytes";
         }
 
-        // ---------- Announcements ----------
-
         public const int AnnouncementTitleMax = 200;
-
-        // ---------- D. Applications ----------
 
         public const int RemarksMax = 1000;
 
-        // The rules say Pending, Under Review, Approved or Rejected.
-        // The backend stores a new application as "Submitted"; it is shown as "Pending".
         public static string StatusLabel(string? status)
         {
             return status == ApplicationStatuses.Submitted ? "Pending" : status ?? string.Empty;

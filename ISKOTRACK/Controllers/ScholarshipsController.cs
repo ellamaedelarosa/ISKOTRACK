@@ -26,7 +26,6 @@ public class ScholarshipsController : Controller
             .AsNoTracking()
             .AsQueryable();
 
-        // Draft and Inactive scholarships are for admins only.
         if (!User.IsInRole("Admin"))
         {
             query = query.Where(item =>
@@ -85,7 +84,6 @@ public class ScholarshipsController : Controller
             return NotFound();
         }
 
-        // A hidden scholarship stays reachable for a student who already applied to it.
         if (!scholarship.IsPublished && !User.IsInRole("Admin"))
         {
             var userId = _userManager.GetUserId(User);
@@ -258,7 +256,6 @@ public class ScholarshipsController : Controller
             return NotFound();
         }
 
-        // Applications keep their scholarship, so one with applications is switched to Inactive instead.
         var hasApplications = await _context.Applications
             .AnyAsync(application => application.ScholarshipId == id);
 

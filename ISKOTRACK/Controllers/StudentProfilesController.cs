@@ -30,7 +30,6 @@ namespace ISKOTrack.Controllers
                     "The current user could not be found.");
         }
 
-        // Campus, college and income bracket must be one of the listed choices (the form uses drop-downs).
         private void ValidateChoices(StudentProfile profile)
         {
             if (!FormRules.Campuses.Contains(profile.Campus))

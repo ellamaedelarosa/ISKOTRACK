@@ -17,7 +17,6 @@
     </div>
 </form>
 
-@* Draft sections 2 and 3: eligibility rules and required documents, managed on their own pages. *@
 <div class="narrow-form stack">
     @await Component.InvokeAsync("ScholarshipRules", new { scholarshipId = Model.ScholarshipId, manage = true })
 </div>

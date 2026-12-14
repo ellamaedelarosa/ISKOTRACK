@@ -1,4 +1,3 @@
-
 @model StudentDashboardViewModel
 @{
     Layout = "_AppLayout";
@@ -9,7 +8,6 @@
     string summary;
     if (Model.Matches.HasProfile)
     {
-        
         summary = "You are eligible for " + Model.EligibleCount + (Model.EligibleCount == 1 ? " scholarship" : " scholarships")
             + " and partially eligible for " + Model.PartialCount + (Model.PartialCount == 1 ? " more." : " more.");
         if (Model.ClosingSoonCount > 0)

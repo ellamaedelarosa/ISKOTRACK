@@ -36,14 +36,9 @@ public class ScholarshipApplication
     public ICollection<ApplicationStatusHistory> StatusHistory { get; set; } =
         new List<ApplicationStatusHistory>();
 
-    public ICollection<ApplicationDocument> Documents { get; set; } =
-        new List<ApplicationDocument>();
-
-    // The reference number shown to students and admins, e.g. APP-00012.
     [NotMapped]
     public string ReferenceNo => "APP-" + ApplicationId.ToString("D5");
 
-    // Students may edit or cancel only while the application is still Pending (stored as "Submitted").
     [NotMapped]
     public bool IsPending => Status == ApplicationStatuses.Submitted;
 }

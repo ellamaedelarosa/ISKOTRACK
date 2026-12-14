@@ -1,4 +1,3 @@
-
 @model ISKOTrack.Models.ScholarshipApplication
 @{
     Layout = "_AppLayout";
@@ -9,9 +8,13 @@
     var profile = Model.StudentProfile;
     var student = ApplicationUserExtensions.DisplayName(profile?.User);
     var history = Model.StatusHistory.OrderByDescending(item => item.ChangedAtUtc).ToList();
-    var documents = Model.Documents.OrderBy(item => item.RequirementName).ToList();
+    var documents = (ViewBag.Documents as List<ApplicationDocument>) ?? new List<ApplicationDocument>();
+    var requirements = (ViewBag.Requirements as List<ScholarshipRequirement>) ?? new List<ScholarshipRequirement>();
+    var uploadedIds = documents.Select(item => item.RequirementId).ToHashSet();
+    var missingRequired = requirements.Count(item => item.IsRequired && !uploadedIds.Contains(item.RequirementId));
+    var approvedDocs = documents.Count(item => item.Status == ApplicationDocumentStatuses.Approved);
+    var rejectedDocs = documents.Count(item => item.Status == ApplicationDocumentStatuses.Rejected);
 
-    
     var statuses = new List<string>
     {
         ApplicationStatuses.Submitted,
@@ -68,51 +71,31 @@
 <section class="card">
     <div class="row between">
         <h2>Documents</h2>
-        @if (!isAdmin && Model.IsPending)
-        {
-            <div class="row tight">
-                <a class="btn secondary small" asp-action="Edit" asp-route-id="@Model.ApplicationId">Edit documents</a>
+        <div class="row tight">
+            @if (requirements.Count > 0)
+            {
+                <a class="btn secondary small" asp-controller="ApplicationDocuments" asp-action="Index" asp-route-applicationId="@Model.ApplicationId">@(isAdmin ? "Review documents" : Model.IsPending ? "Manage documents" : "View documents")</a>
+            }
+            @if (!isAdmin && Model.IsPending)
+            {
                 <form asp-action="Cancel" asp-route-id="@Model.ApplicationId" method="post" class="inline-form" data-confirm="Cancel this application? You can apply again before the deadline.">
                     <button type="submit" class="btn danger small">Cancel application</button>
                 </form>
-            </div>
-        }
+            }
+        </div>
     </div>
-    @if (documents.Count == 0)
+    @if (requirements.Count == 0)
     {
-        <p class="note">No documents were uploaded with this application.</p>
+        <p class="note">This scholarship does not ask for any documents.</p>
     }
     else
     {
-        <ul class="doc-list">
-            @foreach (var document in documents)
-            {
-                <li>
-                    <div class="grow">
-                        <div class="strong">@document.RequirementName</div>
-                        <div class="meta">@document.FileName · @ISKOTrack.Services.DocumentStorage.DescribeSize(document.SizeBytes) · uploaded @document.UploadedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</div>
-                    </div>
-                    <span class="row tight">
-                        <a class="btn secondary small" asp-action="Document" asp-route-id="@document.DocumentId" target="_blank" rel="noopener" aria-label="Open @document.RequirementName in a new tab">Open</a>
-                        <a class="btn secondary small" asp-action="Document" asp-route-id="@document.DocumentId" asp-route-download="true" aria-label="Download @document.RequirementName">Download</a>
-                    </span>
-                    @if (isAdmin)
-                    {
-                        <details class="grow-full">
-                            <summary class="link">Preview</summary>
-                            @if (document.IsImage)
-                            {
-                                <img class="doc-preview" src="@Url.Action("Document", new { id = document.DocumentId })" alt="@document.RequirementName: @document.FileName" loading="lazy" />
-                            }
-                            else
-                            {
-                                <iframe class="doc-preview" src="@Url.Action("Document", new { id = document.DocumentId })" title="@document.RequirementName: @document.FileName"></iframe>
-                            }
-                        </details>
-                    }
-                </li>
-            }
-        </ul>
+        <p class="match-line">
+            <span>@documents.Count of @requirements.Count uploaded</span>
+            @if (approvedDocs > 0) { <span class="chip chip-good">@approvedDocs approved</span> }
+            @if (rejectedDocs > 0) { <span class="chip chip-bad">@rejectedDocs rejected</span> }
+            @if (missingRequired > 0) { <span class="chip chip-warn">@missingRequired required missing</span> }
+        </p>
     }
 </section>
 

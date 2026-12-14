@@ -3,13 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ISKOTrack.Models;
 
-// A file a student uploaded for one requirement of an application.
-// The file itself is kept outside wwwroot (App_Data/uploads) and is only served through
-// ApplicationsController.Document, which checks who is asking.
 public class ApplicationDocument
 {
     [Key]
-    public int DocumentId { get; set; }
+    public int ApplicationDocumentId { get; set; }
 
     [Required]
     public int ApplicationId { get; set; }
@@ -17,34 +14,39 @@ public class ApplicationDocument
     [ForeignKey(nameof(ApplicationId))]
     public ScholarshipApplication? Application { get; set; }
 
-    // Empty when the requirement was deleted later; RequirementName still says what it was for.
-    public int? RequirementId { get; set; }
+    [Required]
+    public int RequirementId { get; set; }
 
     [ForeignKey(nameof(RequirementId))]
     public ScholarshipRequirement? Requirement { get; set; }
 
     [Required]
-    [StringLength(200)]
-    public string RequirementName { get; set; } = string.Empty;
-
-    // The name the student's file had.
-    [Required]
     [StringLength(255)]
-    public string FileName { get; set; } = string.Empty;
+    public string OriginalFileName { get; set; } = string.Empty;
 
-    // The generated name on disk. Never taken from the student.
     [Required]
-    [StringLength(100)]
-    public string StoredFileName { get; set; } = string.Empty;
+    [StringLength(500)]
+    public string StoredFilePath { get; set; } = string.Empty;
 
     [Required]
     [StringLength(100)]
     public string ContentType { get; set; } = string.Empty;
 
-    public long SizeBytes { get; set; }
+    [Range(1, long.MaxValue)]
+    public long FileSizeBytes { get; set; }
 
+    [Required]
     public DateTime UploadedAtUtc { get; set; } = DateTime.UtcNow;
 
+    [Required]
+    [StringLength(20)]
+    public string Status { get; set; } =
+        ApplicationDocumentStatuses.Pending;
+
+    [StringLength(1000)]
+    public string? AdminRemarks { get; set; }
+
     [NotMapped]
-    public bool IsImage => ContentType.StartsWith("image/", StringComparison.Ordinal);
+    public bool IsImage =>
+        ContentType.StartsWith("image/", StringComparison.Ordinal);
 }

@@ -1,0 +1,48 @@
+@page
+@model ISKOTrack.Areas.Identity.Pages.Account.LoginWithEmailCodeModel
+@{
+    ViewData["Title"] = "Enter your code";
+    ViewData["Nav"] = "login";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card">
+        <div class="auth-panel">
+            <partial name="_AuthBrand" />
+            <a class="again" asp-page="./Login">Back to log in</a>
+        </div>
+        <div class="auth-form">
+            <div><span class="tag">Step 2 of 2</span></div>
+            <div><h1>Check your email</h1><div class="sub">We sent a 6-digit code to <strong>@Model.MaskedEmail</strong>. Enter it below to finish logging in.</div></div>
+
+            @if (!string.IsNullOrEmpty(Model.StatusMessage))
+            {
+                <div class="alert alert-info" role="status">@Model.StatusMessage</div>
+            }
+
+            <form id="code-form" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+                <input type="hidden" asp-for="RememberMe" />
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <label class="field">Login code
+                    <input asp-for="Input.Code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-required="true" placeholder="000000" autofocus />
+                    <span asp-validation-for="Input.Code" class="field-error"></span>
+                </label>
+
+                <button id="code-submit" type="submit" class="btn block">Verify and log in</button>
+            </form>
+
+            <form id="resend-form" method="post" asp-page-handler="Resend" class="resend-form">
+                <input type="hidden" name="RememberMe" value="@Model.RememberMe" />
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                <span class="hint">Did not get it? Check your spam folder or</span>
+                <button type="submit" class="link-button">send a new code</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

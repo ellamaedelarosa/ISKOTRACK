@@ -5,7 +5,6 @@
     ViewData["Nav"] = "login";
     ViewData["Bare"] = true;
 
-   
     var role = Model.Role;
     var isAdmin = role == "admin";
 }
@@ -69,7 +68,7 @@ else
                 </form>
 
                 <div class="links">
-                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
+                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Verify my email (send a new code)</a>
                 </div>
 
                 @if ((Model.ExternalLogins?.Count ?? 0) > 0)

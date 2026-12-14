@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISKOTrack.Controllers
 {
-
     [Authorize]
     public class DashboardController : Controller
     {
@@ -22,7 +21,6 @@ namespace ISKOTrack.Controllers
             _userManager = userManager;
         }
 
-        // GET: Dashboard
         public async Task<IActionResult> Index()
         {
             var isAdmin = User.IsInRole("Admin");
@@ -30,7 +28,6 @@ namespace ISKOTrack.Controllers
             var displayName = user.DisplayName(isAdmin);
             var today = DateTime.Today;
 
-            // Only Active scholarships count; Draft and Inactive ones are hidden from the numbers and from students.
             var scholarships = await _context.Scholarships
                 .AsNoTracking()
                 .Where(item => item.PublicationStatus == PublicationStatuses.Active)
@@ -56,7 +53,6 @@ namespace ISKOTrack.Controllers
                         .ThenInclude(item => item!.User)
                     .ToListAsync();
 
-                // Waiting for a decision: Pending (Submitted) and Under Review.
                 var awaiting = allApplications
                     .Where(item => IsPending(item.Status))
                     .OrderBy(item => item.SubmittedAtUtc)
@@ -71,13 +67,11 @@ namespace ISKOTrack.Controllers
                     ClosedCount = scholarships.Count - open.Count,
                     StudentCount = students.Count,
                     ProfileCount = await _context.StudentProfiles.CountAsync(),
-                    // "Pending Applications" on the dashboard counts the Pending status only.
                     PendingApplications = allApplications
                         .Count(item => item.Status == ApplicationStatuses.Submitted),
                     TotalApplications = allApplications.Count,
                     ApprovedApplications = allApplications
                         .Count(item => item.Status == ApplicationStatuses.Approved),
-                    // "Approved Scholars" counts students, not applications.
                     ApprovedScholars = allApplications
                         .Where(item => item.Status == ApplicationStatuses.Approved)
                         .Select(item => item.StudentProfileId)
@@ -153,7 +147,6 @@ namespace ISKOTrack.Controllers
             return View("Student", studentModel);
         }
 
-        // "Pending" = still waiting for a decision.
         private static bool IsPending(string status)
         {
             return status == ApplicationStatuses.Submitted

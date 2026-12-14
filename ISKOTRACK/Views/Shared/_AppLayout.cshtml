@@ -1,4 +1,3 @@
-
 @using Microsoft.AspNetCore.Identity
 @inject UserManager<ApplicationUser> UserManager
 @{
@@ -7,12 +6,10 @@
     var active = ViewData["Active"] as string ?? "";
     var isAdmin = User.IsInRole("Admin");
 
-    // The name the person registered with, never the email address.
     var me = await UserManager.GetUserAsync(User);
     var displayName = me.DisplayName(isAdmin);
     var initials = me.Initials(isAdmin);
 
-    // Pages that belong under another menu item.
     if (active == "new") { active = "scholarships"; }
     if (active == "account") { active = "settings"; }
 
@@ -30,8 +27,8 @@
     <div class="app">
         <aside class="sidebar @(isAdmin ? "admin" : null)">
             <a class="brand" asp-area="" asp-controller="Dashboard" asp-action="Index" aria-label="ISKOTrack dashboard">
-                <partial name="_Logo" model='"sm"' />
-                <div><div class="brand-name">ISKOTrack</div><div class="brand-sub">@(isAdmin ? "Admin Console" : "PUP Scholarship Portal")</div></div>
+                <partial name="_Wordmark" model='"sm"' />
+                <div class="brand-sub">@(isAdmin ? "Admin Console" : "PUP Scholarship Portal")</div>
             </a>
             <nav aria-label="@(isAdmin ? "Admin" : "Student") navigation" style="display:contents;">
                 <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="@Cls("dashboard")" aria-current="@Cur("dashboard")"><partial name="_Icon" model='"grid"' />Dashboard</a>

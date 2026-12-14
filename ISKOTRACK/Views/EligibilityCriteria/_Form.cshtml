@@ -1,6 +1,3 @@
-@* One eligibility rule, shared by Add and Edit. A rule has a field (GWA, College, Year level or Income bracket),
-   a comparison (<=, >= or =) and a value. Strict rules must be met; Flexible rules only make a student
-   "Partially eligible". site.js swaps the value box for a list when the field is College, Year level or Income bracket. *@
 @model ISKOTrack.Models.EligibilityCriterion
 @{
     var currentField = Model.Field ?? string.Empty;
