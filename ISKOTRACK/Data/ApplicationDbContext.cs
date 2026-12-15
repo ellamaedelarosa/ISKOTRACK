@@ -97,8 +97,16 @@ public class ApplicationDbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<ApplicationDocument>()
+            .HasIndex(document => new
+            {
+                document.ApplicationId,
+                document.RequirementId
+            })
+            .IsUnique();
+
+        builder.Entity<ApplicationDocument>()
             .HasOne(document => document.Application)
-            .WithMany(application => application.Documents)
+            .WithMany()
             .HasForeignKey(document => document.ApplicationId)
             .OnDelete(DeleteBehavior.Cascade);
 
@@ -106,13 +114,12 @@ public class ApplicationDbContext
             .HasOne(document => document.Requirement)
             .WithMany()
             .HasForeignKey(document => document.RequirementId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<Scholarship>()
             .Property(scholarship => scholarship.AwardAmount)
             .HasPrecision(12, 2);
 
-        // Scholarships that existed before this column was added are treated as Active.
         builder.Entity<Scholarship>()
             .Property(scholarship => scholarship.PublicationStatus)
             .HasDefaultValue(PublicationStatuses.Active);

@@ -11,11 +11,9 @@
     ViewData["Active"] = "scholarships";
     ViewData["Nav"] = "scholarships";
 
-    // Open scholarships first, nearest deadline first. Closed ones go to the end.
     var today = DateTime.Today;
     var list = Model.OrderBy(s => s.Deadline.Date < today ? 1 : 0).ThenBy(s => s.Deadline).ToList();
 
-    // Students: which ones they saved, and how their profile matches each scholarship.
     var isStudent = User.IsInRole("Student");
     var savedIds = ViewBag.SavedScholarshipIds as HashSet<int> ?? new HashSet<int>();
     var currentUrl = Context.Request.Path + Context.Request.QueryString;
@@ -114,7 +112,6 @@ else
                 var match = matches.For(item.ScholarshipId);
                 var isOpen = item.IsAcceptingApplications(today);
                 var saved = savedIds.Contains(item.ScholarshipId);
-                // "Matched for me" shows open scholarships the student is eligible or partially eligible for.
                 var matchedFlag = isOpen && match != null && match.Level != MatchLevel.NotEligible ? "yes" : "no";
                 <article class="sch-card" data-search="@((item.Title + " " + item.Provider + " " + item.Description).ToLowerInvariant())" data-saved="@(saved ? "yes" : "no")" data-matched="@matchedFlag">
                     <div class="row between tight">

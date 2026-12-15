@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISKOTrack.ViewComponents
 {
-    
     public class ApplyButtonViewComponent : ViewComponent
     {
         private readonly ApplicationDbContext _context;
@@ -40,7 +39,6 @@ namespace ISKOTrack.ViewComponents
                     .Select(item => new { item.ApplicationId, item.Status })
                     .FirstOrDefaultAsync();
 
-                // A cancelled application does not block applying again.
                 if (existing != null && existing.Status != ApplicationStatuses.Withdrawn)
                 {
                     applicationId = existing.ApplicationId;

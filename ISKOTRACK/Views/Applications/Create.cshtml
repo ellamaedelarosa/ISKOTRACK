@@ -1,18 +1,17 @@
-
 @model ISKOTrack.Models.Scholarship
 @{
     Layout = "_AppLayout";
     ViewData["Title"] = "Apply";
     ViewData["Active"] = "applications";
-    var requirements = Model.Requirements.OrderBy(item => item.RequirementId).ToList();
+    var requirements = Model.Requirements.OrderBy(item => item.Name).ToList();
 }
 @section Crumbs {
     <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-controller="Scholarships" asp-action="Details" asp-route-id="@Model.ScholarshipId">@Model.Title</a> / Apply
 }
 
-<section class="card">
+<section class="card narrow-form stack">
     <div class="meta">@Model.Provider</div>
-    <h2>@Model.Title</h2>
+    <h2>Apply for @Model.Title</h2>
     <div class="row tight"><partial name="_DeadlineChip" model="Model.Deadline" /> <span class="meta"><partial name="_DeadlineText" model="Model.Deadline" /></span></div>
     @if (!string.IsNullOrWhiteSpace(Model.Description))
     {
@@ -20,31 +19,26 @@
     }
     <p class="note">Your student profile is sent with your application. You can follow its status under Applications.</p>
 
-    <form asp-action="Create" method="post" enctype="multipart/form-data" class="stack" novalidate>
-        <input type="hidden" name="scholarshipId" value="@Model.ScholarshipId" />
-        <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
-
-        @if (requirements.Count == 0)
-        {
-            <p class="note">This scholarship does not ask for any documents.</p>
-        }
-        else
-        {
-            <h3>Documents</h3>
-            <p class="req-note"><span class="req" aria-hidden="true">*</span> Required document</p>
-            @foreach (var requirement in requirements)
-            {
-                <partial name="_UploadField" model="@(new UploadFieldState { Requirement = requirement })" />
-            }
-        }
-
-        <div class="form-actions">
-            <button type="submit" class="btn">Submit application</button>
-            <a class="btn secondary" asp-controller="Scholarships" asp-action="Details" asp-route-id="@Model.ScholarshipId">Cancel</a>
+    @if (requirements.Count > 0)
+    {
+        <div>
+            <h3>Documents you will upload next</h3>
+            <ul class="plain rows">
+                @foreach (var requirement in requirements)
+                {
+                    <li>
+                        <div class="grow strong">@requirement.Name</div>
+                        <span class="chip @(requirement.IsRequired ? "chip-info" : "chip-neutral")">@(requirement.IsRequired ? "Required" : "Optional")</span>
+                    </li>
+                }
+            </ul>
+            <p class="note">PDF, JPG or PNG, up to 5 MB each. You can replace a document while your application is Pending.</p>
         </div>
+    }
+
+    <form asp-action="Create" method="post" class="form-actions">
+        <input type="hidden" name="scholarshipId" value="@Model.ScholarshipId" />
+        <button type="submit" class="btn">Submit application</button>
+        <a class="btn secondary" asp-controller="Scholarships" asp-action="Details" asp-route-id="@Model.ScholarshipId">Cancel</a>
     </form>
 </section>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

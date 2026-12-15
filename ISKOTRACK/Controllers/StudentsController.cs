@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISKOTrack.Controllers
 {
-  
     [Authorize(Roles = "Admin")]
     public class StudentsController : Controller
     {
@@ -22,7 +21,6 @@ namespace ISKOTrack.Controllers
             _userManager = userManager;
         }
 
-        // GET: Students
         public async Task<IActionResult> Index()
         {
             var students = await _userManager.GetUsersInRoleAsync("Student");

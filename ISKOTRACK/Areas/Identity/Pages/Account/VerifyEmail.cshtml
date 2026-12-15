@@ -1,0 +1,48 @@
+@page
+@model ISKOTrack.Areas.Identity.Pages.Account.VerifyEmailModel
+@{
+    ViewData["Title"] = "Verify your email";
+    ViewData["Nav"] = "register";
+    ViewData["Bare"] = true;
+}
+<section class="auth">
+    <div class="auth-card flip">
+        <div class="auth-panel">
+            <partial name="_AuthBrand" />
+            <a class="again" asp-page="./Login">Back to log in</a>
+        </div>
+        <div class="auth-form">
+            <div><span class="tag">Almost done</span></div>
+            <div><h1>Verify your email</h1><div class="sub">We sent a 6-digit code to <strong>@Model.MaskedEmail</strong>. Enter it below to finish creating your account.</div></div>
+
+            @if (!string.IsNullOrEmpty(Model.StatusMessage))
+            {
+                <div class="alert alert-info" role="status">@Model.StatusMessage</div>
+            }
+
+            <form id="verify-form" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-bad" role="alert"></div>
+                <input type="hidden" name="Email" value="@Model.Email" />
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+                <label class="field">Verification code
+                    <input asp-for="Input.Code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-required="true" placeholder="000000" autofocus />
+                    <span asp-validation-for="Input.Code" class="field-error"></span>
+                </label>
+
+                <button id="verify-submit" type="submit" class="btn block">Verify email</button>
+            </form>
+
+            <form id="resend-form" method="post" asp-page-handler="Resend" class="resend-form">
+                <input type="hidden" name="Email" value="@Model.Email" />
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                <span class="hint">Did not get it? Check your spam folder or</span>
+                <button type="submit" class="link-button">send a new code</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,16 +1,10 @@
-@* The student profile fields, shared by Create and Edit. The form tag and buttons live in each page.
-   Rules come from "Required Fields & Input Validation Rules" (see Models/FormRules.cs):
-   student number pattern, campus and college from a list, program up to 100 characters,
-   year level 1 to 5, GWA 1.00 to 5.00, income bracket from a list. *@
 @model ISKOTrack.Models.StudentProfile
 @{
-    // New accounts use the PUP student number as their user name: offer it as the starting value.
     var accountNumber = User.Identity?.Name;
     var prefill = Model == null
         && !string.IsNullOrWhiteSpace(accountNumber)
         && !accountNumber.Contains('@');
 
-    // A value saved before these lists existed stays selectable, so editing never loses it.
     var campuses = FormRules.Campuses.ToList();
     if (!string.IsNullOrWhiteSpace(Model?.Campus) && !campuses.Contains(Model.Campus))
     {

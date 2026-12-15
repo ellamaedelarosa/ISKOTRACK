@@ -1,10 +1,7 @@
 namespace ISKOTrack.Models
 {
-    // Small helpers the pages use to show a person the way they registered:
-    // "Maria Santos", not "mariasantos@iskolarngbayan.pup.edu.ph".
     public static class ApplicationUserExtensions
     {
-    
         public static string DisplayName(this ApplicationUser? user, bool isAdmin = false)
         {
             if (user != null)
@@ -29,7 +26,6 @@ namespace ISKOTrack.Models
             return user?.Email ?? user?.UserName ?? "Student";
         }
 
-   
         public static string Initials(this ApplicationUser? user, bool isAdmin = false)
         {
             if (user != null
@@ -49,7 +45,6 @@ namespace ISKOTrack.Models
                 : "?";
         }
 
-     
         public static string? StudentNumber(this ApplicationUser? user)
         {
             var userName = user?.UserName;

@@ -11,18 +11,15 @@ namespace ISKOTrack.Models
         NotEligible
     }
 
-    // One rule checked against one student, with words for the screen.
     public class CriterionCheck
     {
         public EligibilityCriterion Criterion { get; set; } = new();
 
         public bool Passed { get; set; }
 
-        // e.g. "GWA 2.50 or better"
         public string Text { get; set; } = string.Empty;
     }
 
-    // How one student matches one scholarship.
     public class ScholarshipMatch
     {
         public MatchLevel Level { get; set; } = MatchLevel.Eligible;
@@ -30,10 +27,8 @@ namespace ISKOTrack.Models
         public List<CriterionCheck> Checks { get; set; } = new();
     }
 
-    // How one student matches every scholarship.
     public class StudentMatches
     {
-        // false when the student has not saved a profile yet; nothing can be matched then
         public bool HasProfile { get; set; }
 
         public Dictionary<int, ScholarshipMatch> ByScholarship { get; set; } = new();
@@ -44,11 +39,6 @@ namespace ISKOTrack.Models
         }
     }
 
-    // Compares a student's profile with a scholarship's eligibility rules.
-    //   Eligible:     every rule is met (or the scholarship has no rules)
-    //   Partial:      only Flexible rules (IsStrict = false) are missed
-    //   NotEligible:  a Strict rule is missed
-    // Read only: it never changes data.
     public static class EligibilityMatcher
     {
         public static string FieldLabel(string field)
@@ -63,7 +53,6 @@ namespace ISKOTrack.Models
             };
         }
 
-        // The rule in plain words, e.g. "GWA 2.50 or better" or "Year level 2 or above".
         public static string Describe(EligibilityCriterion rule)
         {
             var value = rule.RequiredValue;
@@ -156,7 +145,6 @@ namespace ISKOTrack.Models
             }
         }
 
-        // order: the student's value compared with the rule's value (-1 below, 0 equal, 1 above)
         private static bool Compare(int order, string op)
         {
             return op switch
@@ -167,7 +155,6 @@ namespace ISKOTrack.Models
             };
         }
 
-        // Loads the student's profile and the rules of the given scholarships, then matches each one.
         public static async Task<StudentMatches> LoadAsync(
             ApplicationDbContext context,
             string? userId,

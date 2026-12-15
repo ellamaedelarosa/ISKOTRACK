@@ -1,0 +1,6 @@
+@model string
+@{
+    var large = Model == "lg";
+    var css = large ? "wordmark lg" : "wordmark";
+}
+<span class="@css"><img src="~/images/isko-track-logo.png" alt="ISKOTrack" width="881" height="211" /></span>

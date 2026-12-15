@@ -1,4 +1,3 @@
-
 @model IEnumerable<ISKOTrack.Models.ScholarshipApplication>
 @{
     Layout = "_AppLayout";
@@ -27,7 +26,7 @@
 }
 else
 {
-    @if (isAdmin)
+    if (isAdmin)
     {
         <div class="card filters">
             <label class="field">
@@ -81,7 +80,7 @@ else
                                 <a class="btn secondary small" asp-action="Details" asp-route-id="@item.ApplicationId" aria-label="@(isAdmin ? "Review" : "View") application @No(item.ApplicationId)">@(isAdmin ? "Review" : "View")</a>
                                 @if (!isAdmin && item.IsPending)
                                 {
-                                    <a class="btn secondary small" asp-action="Edit" asp-route-id="@item.ApplicationId" aria-label="Edit application @No(item.ApplicationId)">Edit</a>
+                                    <a class="btn secondary small" asp-controller="ApplicationDocuments" asp-action="Index" asp-route-applicationId="@item.ApplicationId" aria-label="Documents of application @No(item.ApplicationId)">Documents</a>
                                 }
                             </td>
                         </tr>

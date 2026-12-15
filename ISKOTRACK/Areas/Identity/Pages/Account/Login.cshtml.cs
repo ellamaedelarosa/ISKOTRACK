@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ISKOTrack.Data;
 using ISKOTrack.Models;
+using ISKOTrack.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -17,10 +18,6 @@ using Microsoft.Extensions.Logging;
 
 namespace ISKOTrack.Areas.Identity.Pages.Account
 {
-    // The Log in page. It works like the default Identity one, with three differences:
-    //  1. "Log in as" Student or Admin comes first (Role), then the form for that role.
-    //  2. The box takes a PUP student number or an email address.
-    //  3. After logging in, people land on the Dashboard instead of the Home page.
     [AllowAnonymous]
     public class LoginModel : PageModel
     {
@@ -28,17 +25,20 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<LoginModel> _logger;
+        private readonly EmailCodeService _emailCodes;
 
         public LoginModel(
             ApplicationDbContext context,
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
-            ILogger<LoginModel> logger)
+            ILogger<LoginModel> logger,
+            EmailCodeService emailCodes)
         {
             _context = context;
             _signInManager = signInManager;
             _userManager = userManager;
             _logger = logger;
+            _emailCodes = emailCodes;
         }
 
         [BindProperty]
@@ -48,7 +48,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
 
         public string ReturnUrl { get; set; }
 
-        // "student" or "admin": the "Log in as" card the person picked. null shows the choice.
         [BindProperty(SupportsGet = true)]
         public string Role { get; set; }
 
@@ -80,7 +79,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             returnUrl = ResolveReturnUrl(returnUrl);
             Role = NormalizeRole(Role);
 
-            // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
             ExternalLogins = (await _signInManager
@@ -110,15 +108,19 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
 
             if (user != null)
             {
+                if (user.EmailConfirmed && !user.TwoFactorEnabled)
+                {
+                    await _userManager.SetTwoFactorEnabledAsync(user, true);
+                }
+
                 var result = await _signInManager.PasswordSignInAsync(
                     user,
                     Input.Password,
                     Input.RememberMe,
-                    lockoutOnFailure: false);
+                    lockoutOnFailure: true);
 
-                if (result.Succeeded)
+                if (result.Succeeded || result.RequiresTwoFactor)
                 {
-                    // The card the person picked has to match the account.
                     var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
 
                     if ((Role == "admin" && !isAdmin) || (Role == "student" && isAdmin))
@@ -133,16 +135,34 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
 
                         return Page();
                     }
+                }
 
+                if (result.Succeeded)
+                {
                     _logger.LogInformation("User logged in.");
                     return LocalRedirect(returnUrl);
                 }
 
                 if (result.RequiresTwoFactor)
                 {
-                    return RedirectToPage(
-                        "./LoginWith2fa",
-                        new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                    var outcome = await _emailCodes.SendSignInCodeAsync(user);
+
+                    if (outcome.Result == CodeSendResult.Sent || outcome.Result == CodeSendResult.TooSoon)
+                    {
+                        return RedirectToPage(
+                            "./LoginWithEmailCode",
+                            new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                    }
+
+                    await _signInManager.SignOutAsync();
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        outcome.Result == CodeSendResult.NotConfigured
+                            ? "The email service is not set up yet, so your login code could not be sent. Please contact the administrator."
+                            : "We could not email your login code. Please try again in a moment.");
+
+                    return Page();
                 }
 
                 if (result.IsLockedOut)
@@ -151,13 +171,15 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
                     return RedirectToPage("./Lockout");
                 }
 
-                if (result.IsNotAllowed)
+                if (result.IsNotAllowed
+                    && !await _userManager.IsEmailConfirmedAsync(user)
+                    && await _userManager.CheckPasswordAsync(user, Input.Password))
                 {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        "Your account is not confirmed yet. Confirm your email first, then log in.");
+                    await _emailCodes.SendVerificationCodeAsync(user);
 
-                    return Page();
+                    return RedirectToPage(
+                        "./VerifyEmail",
+                        new { Email = user.Email, ReturnUrl = returnUrl });
                 }
             }
 
@@ -173,9 +195,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             return value == "student" || value == "admin" ? value : null;
         }
 
-        // A person who goes straight to the Log in page (no page to go back to)
-        // lands on the Dashboard after logging in. Anyone sent here from a page that
-        // needs a login goes back to that page.
         private string ResolveReturnUrl(string returnUrl)
         {
             var home = Url.Content("~/");
@@ -188,8 +207,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             return returnUrl;
         }
 
-        // Email address, or the PUP student number. New accounts use the student number
-        // as the user name. Older accounts are found through their student profile.
         private async Task<ApplicationUser> FindUserAsync(string login)
         {
             if (login.Contains('@'))

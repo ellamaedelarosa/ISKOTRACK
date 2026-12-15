@@ -1,14 +1,11 @@
-
 (function () {
   'use strict';
-
 
   document.addEventListener('submit', function (e) {
     var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
     if (msg && !window.confirm(msg)) e.preventDefault();
   });
 
- 
   document.querySelectorAll('[data-filter-input]').forEach(function (input) {
     var target = document.querySelector(input.getAttribute('data-filter-input'));
     if (!target) return;
@@ -48,7 +45,6 @@
 
     input.addEventListener('input', apply);
 
-   
     var wanted = new URLSearchParams(window.location.search).get('show');
     if (wanted) {
       pills.forEach(function (button) {
@@ -58,7 +54,6 @@
     apply();
   });
 
-  
   document.querySelectorAll('input[type=password]').forEach(function (input) {
     if (input.closest('.pw-wrap')) return;
 
@@ -87,10 +82,8 @@
       input.focus();
     });
 
-    
     if (input.form) input.form.addEventListener('submit', function () { setShown(false); });
   });
-
 
   var spyLinks = Array.prototype.slice.call(document.querySelectorAll('.public-head nav a[data-spy]'));
   var spySections = spyLinks
@@ -102,7 +95,7 @@
 
     var updateSpy = function () {
       ticking = false;
-      var line = window.scrollY + 140; 
+      var line = window.scrollY + 140;
       var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       var current = spySections[0];
 
@@ -126,7 +119,6 @@
     updateSpy();
   }
 
-
   document.querySelectorAll('input[data-uppercase]').forEach(function (input) {
     input.addEventListener('input', function () {
       var start = input.selectionStart;
@@ -134,14 +126,12 @@
       var upper = input.value.toUpperCase();
       if (upper !== input.value) {
         input.value = upper;
-        try { input.setSelectionRange(start, end); } catch (err) { /* not supported for this type */ }
+        try { input.setSelectionRange(start, end); } catch (err) {  }
       }
     });
     input.addEventListener('blur', function () { input.value = input.value.trim(); });
   });
 
-  // A limit shared by several boxes, e.g. first + middle + last name must fit in 100 characters:
- 
   document.querySelectorAll('[data-limit-group]').forEach(function (group) {
     var name = group.getAttribute('data-limit-group');
     var max = parseInt(group.getAttribute('data-limit-max'), 10);
@@ -175,7 +165,6 @@
     });
   });
 
-  
   document.querySelectorAll('[data-required-when]').forEach(function (field) {
     var trigger = document.querySelector(field.getAttribute('data-required-when'));
     if (!trigger) return;
@@ -265,7 +254,7 @@
 
     function ok() {
       if (!earlier.value || !later.value) return true;
-      return later.value > earlier.value;   
+      return later.value > earlier.value;
     }
 
     function show() {
@@ -307,7 +296,6 @@
         selects[key].hidden = selects[key] !== list;
       });
       if (list) {
-        // The visible list shows the value; the text box stays hidden and is what gets posted.
         list.value = box.value;
         box.hidden = true;
       } else {
@@ -350,7 +338,6 @@
     sync();
   });
 
-  // An empty "Deadline" is bound as 0001-01-01. Clear it so the date picker starts empty.
   document.querySelectorAll('input[type=date]').forEach(function (d) {
     if (d.value && d.value.indexOf('0001') === 0) d.value = '';
   });

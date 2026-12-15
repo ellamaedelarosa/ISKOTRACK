@@ -9,7 +9,7 @@
     <a asp-controller="Scholarships" asp-action="Index">Scholarships</a> / <a asp-action="Index" asp-route-scholarshipId="@scholarship.ScholarshipId">@scholarship.Title</a> / Add requirement
 }
 
-<form asp-action="Create" method="post" class="card narrow-form">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card narrow-form">
     <input type="hidden" asp-for="ScholarshipId" />
     <partial name="_Form" model="Model" />
     <div class="form-actions">
@@ -19,5 +19,7 @@
 </form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

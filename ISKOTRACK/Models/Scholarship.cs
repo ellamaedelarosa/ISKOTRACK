@@ -15,7 +15,6 @@ public class Scholarship : IValidatableObject
     [StringLength(100)]
     public string Provider { get; set; } = string.Empty;
 
-   
     public string? Description { get; set; }
 
     [Display(Name = "Award amount")]
@@ -23,7 +22,6 @@ public class Scholarship : IValidatableObject
         ErrorMessage = "Award amount must be greater than 0.")]
     public decimal? AwardAmount { get; set; }
 
-    // The first day students can apply. Empty means open right away.
     [Display(Name = "Opens on")]
     [DataType(DataType.Date)]
     public DateTime? OpensAtUtc { get; set; }
@@ -31,7 +29,6 @@ public class Scholarship : IValidatableObject
     [DataType(DataType.Date)]
     public DateTime Deadline { get; set; }
 
-    // Draft, Active or Inactive. Students only see Active scholarships.
     [Required]
     [StringLength(20)]
     [Display(Name = "Publication status")]

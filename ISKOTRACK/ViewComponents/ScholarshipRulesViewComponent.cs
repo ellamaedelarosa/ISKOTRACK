@@ -8,9 +8,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISKOTrack.ViewComponents
 {
-    // The "Eligibility rules" and "Requirements" cards on a scholarship page.
-    // Students also see how their own profile matches. Admins (manage = true) get Add / Edit / Delete.
-    // Read only: it never changes data.
     public class ScholarshipRulesViewComponent : ViewComponent
     {
         private readonly ApplicationDbContext _context;

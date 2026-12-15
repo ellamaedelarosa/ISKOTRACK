@@ -1,7 +1,7 @@
 @page
-@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.ResendEmailConfirmationModel
+@model ISKOTrack.Areas.Identity.Pages.Account.ResendEmailConfirmationModel
 @{
-    ViewData["Title"] = "Resend email confirmation";
+    ViewData["Title"] = "Verify your email";
     ViewData["Nav"] = "login";
     ViewData["Bare"] = true;
 }
@@ -13,14 +13,14 @@
         </div>
         <div class="auth-form">
             <div><span class="tag">Email</span></div>
-            <div><h1>Resend confirmation</h1><div class="sub">Enter your email and we will send the link again.</div></div>
+            <div><h1>Verify your email</h1><div class="sub">Enter the email you registered with and we will send you a new 6-digit code.</div></div>
             <form id="resend-email-form" method="post">
                 <div asp-validation-summary="All" class="alert alert-info" role="status"></div>
                 <label class="field">Email
                     <input asp-for="Input.Email" autocomplete="username" aria-required="true" placeholder="name@example.com" />
                     <span asp-validation-for="Input.Email" class="field-error"></span>
                 </label>
-                <button id="resend-confirmation" type="submit" class="btn block">Resend</button>
+                <button id="resend-confirmation" type="submit" class="btn block">Send code</button>
             </form>
         </div>
     </div>

@@ -1,6 +1,5 @@
 namespace ISKOTrack.Models;
 
-// Who can see a scholarship. Draft and Inactive are hidden from students; only Active ones are listed for them.
 public static class PublicationStatuses
 {
     public const string Draft = "Draft";

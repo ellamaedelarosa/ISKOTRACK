@@ -1,6 +1,3 @@
-@* The "Eligibility rules" and "Requirements" cards of a scholarship.
-   Students also see whether each rule is met. Admins (Manage) get Add / Edit / Delete.
-   Strict rule = must be met. Flexible rule = missing it only makes a student "Partially eligible". *@
 @model ISKOTrack.Models.ScholarshipRulesState
 
 <section class="card">
@@ -77,11 +74,26 @@
             @foreach (var item in Model.Requirements)
             {
                 var detail = FormRules.FileTypesText(item.AllowedFileTypes) + " · up to " + FormRules.FileSizeText(item.MaxFileSizeBytes);
+                var hasUploadedTemplate = !string.IsNullOrEmpty(item.TemplateStoredFilePath);
+                var isAppForm = item.Name.Contains("Application Form", StringComparison.OrdinalIgnoreCase);
+
                 <li>
                     <div class="grow">
                         <div class="strong">@item.Name</div>
                         <div class="meta">@detail</div>
                     </div>
+
+                    @if (hasUploadedTemplate || isAppForm)
+                    {
+                        <a class="btn secondary small"
+                           asp-controller="ScholarshipRequirements"
+                           asp-action="DownloadTemplate"
+                           asp-route-id="@item.RequirementId"
+                           target="_blank">
+                            @(hasUploadedTemplate ? "Download template" : "Form template")
+                        </a>
+                    }
+
                     <span class="chip @(item.IsRequired ? "chip-info" : "chip-neutral")">@(item.IsRequired ? "Required" : "Optional")</span>
                     @if (Model.Manage)
                     {
@@ -95,3 +107,4 @@
         </ul>
     }
 </section>
+        

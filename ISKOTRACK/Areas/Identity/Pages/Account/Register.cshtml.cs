@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ISKOTrack.Data;
 using ISKOTrack.Models;
+using ISKOTrack.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -30,7 +31,7 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
         private readonly IUserStore<ApplicationUser> _userStore;
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
-        private readonly IEmailSender _emailSender;
+        private readonly EmailCodeService _emailCodes;
 
         public RegisterModel(
             ApplicationDbContext context,
@@ -39,7 +40,7 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            EmailCodeService emailCodes)
         {
             _context = context;
             _userManager = userManager;
@@ -48,7 +49,7 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             _emailStore = GetEmailStore();
             _signInManager = signInManager;
             _logger = logger;
-            _emailSender = emailSender;
+            _emailCodes = emailCodes;
         }
 
         [BindProperty]
@@ -60,8 +61,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
 
         public class InputModel : IValidatableObject
         {
-            // ISKOTrack UI change: the rules come from FormRules ("Required Fields & Input
-            // Validation Rules"). The same attributes also drive the checks in the browser.
             [Required(ErrorMessage = "Enter your first name.")]
             [StringLength(100, ErrorMessage = "First name must be 100 characters or fewer.")]
             [RegularExpression(FormRules.NamePattern, ErrorMessage = FormRules.NameMessage)]
@@ -79,8 +78,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             [Display(Name = "Last Name")]
             public string LastName { get; set; }
 
-            // ISKOTrack UI change: the PUP student number is asked on the Register page.
-            // It becomes the user name, so the student can also log in with it.
             [Required(ErrorMessage = "Enter your PUP student number.")]
             [StringLength(20)]
             [RegularExpression(
@@ -116,7 +113,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
                 ErrorMessage = "The two passwords do not match.")]
             public string ConfirmPassword { get; set; }
 
-            // The full name (first + middle + last) is limited to 100 characters in total.
             public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
             {
                 var parts = new[] { FirstName, MiddleName, LastName }
@@ -164,7 +160,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            // ISKOTrack UI change: a student number and an email can each belong to one account.
             var studentNumber = Input.StudentNumber.Trim().ToUpperInvariant();
 
             if (await _userManager.FindByNameAsync(studentNumber) != null
@@ -204,7 +199,6 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
-            // ISKOTrack UI change: the user name is the student number (it was the email).
             await _userStore.SetUserNameAsync(
                 user,
                 studentNumber,
@@ -250,49 +244,24 @@ namespace ISKOTrack.Areas.Identity.Pages.Account
             _logger.LogInformation(
                 "A new student account was created.");
 
-            var userId = await _userManager.GetUserIdAsync(user);
+            var outcome = await _emailCodes.SendVerificationCodeAsync(user);
 
-            var code =
-                await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
-            code = WebEncoders.Base64UrlEncode(
-                Encoding.UTF8.GetBytes(code));
-
-            var callbackUrl = Url.Page(
-                "/Account/ConfirmEmail",
-                pageHandler: null,
-                values: new
-                {
-                    area = "Identity",
-                    userId,
-                    code,
-                    returnUrl
-                },
-                protocol: Request.Scheme);
-
-            await _emailSender.SendEmailAsync(
-                Input.Email,
-                "Confirm your email",
-                $"Please confirm your account by " +
-                $"<a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>" +
-                "clicking here</a>.");
-
-            if (_userManager.Options.SignIn.RequireConfirmedAccount)
+            if (outcome.Result == CodeSendResult.NotConfigured)
             {
-                return RedirectToPage(
-                    "RegisterConfirmation",
-                    new
-                    {
-                        email = Input.Email,
-                        returnUrl
-                    });
+                TempData["StatusMessage"] = "The email service is not set up yet, so the code could not be sent. Please contact the administrator.";
+            }
+            else if (outcome.Result == CodeSendResult.Failed)
+            {
+                TempData["StatusMessage"] = "We could not email your code. Choose \"send a new code\" below to try again.";
             }
 
-            await _signInManager.SignInAsync(
-                user,
-                isPersistent: false);
-
-            return LocalRedirect(returnUrl);
+            return RedirectToPage(
+                "VerifyEmail",
+                new
+                {
+                    email = Input.Email,
+                    returnUrl
+                });
         }
 
         private IUserEmailStore<ApplicationUser> GetEmailStore()
