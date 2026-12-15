@@ -1,5 +1,6 @@
 ﻿using ISKOTrack.Data;
 using ISKOTrack.Models;
+using ISKOTrack.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +13,16 @@ public class AnnouncementsController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly NotificationService _notifications;
 
     public AnnouncementsController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        NotificationService notifications)
     {
         _context = context;
         _userManager = userManager;
+        _notifications = notifications;
     }
 
     public async Task<IActionResult> Index()
@@ -81,6 +85,16 @@ public class AnnouncementsController : Controller
         }
 
         _context.Announcements.Add(announcement);
+        await _context.SaveChangesAsync();
+
+        await _notifications.AddForAllStudentsAsync(
+            NotificationKinds.Announcement,
+            "New announcement",
+            announcement.Title,
+            Url.Action(
+                nameof(Details),
+                new { id = announcement.AnnouncementId }));
+
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Index));

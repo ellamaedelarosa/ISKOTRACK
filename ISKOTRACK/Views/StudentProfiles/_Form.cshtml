@@ -28,14 +28,16 @@
 <p class="req-note"><span class="req" aria-hidden="true">*</span> Required field</p>
 
 <div class="form-grid">
-    <label class="field"><span class="lbl">Student number <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">Student number <span class="req" aria-hidden="true">*</span></span>
         <input asp-for="StudentNumber" placeholder="e.g. 2025-04611-MN-0" maxlength="20" autocomplete="off" aria-required="true" data-uppercase
                data-val-required="Enter your PUP student number."
                value="@(prefill ? accountNumber : Model?.StudentNumber)" />
         <span class="hint">Format: 4 digits, 5 digits, 2 letters, 1 digit.</span>
         <span asp-validation-for="StudentNumber" class="field-error"></span>
     </label>
-    <label class="field"><span class="lbl">Campus <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">Campus <span class="req" aria-hidden="true">*</span></span>
         <select asp-for="Campus" asp-items="@(new SelectList(campuses))" aria-required="true"
                 data-val-required="Select your campus.">
             <option value="">Select campus</option>
@@ -45,14 +47,16 @@
 </div>
 
 <div class="form-grid">
-    <label class="field"><span class="lbl">College <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">College <span class="req" aria-hidden="true">*</span></span>
         <select asp-for="College" asp-items="@(new SelectList(colleges, nameof(CollegeOption.Code), nameof(CollegeOption.Label)))" aria-required="true"
                 data-val-required="Select your college.">
             <option value="">Select college</option>
         </select>
         <span asp-validation-for="College" class="field-error"></span>
     </label>
-    <label class="field"><span class="lbl">Program <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">Program <span class="req" aria-hidden="true">*</span></span>
         <input asp-for="Program" placeholder="e.g. BSCS or BSIT" maxlength="@FormRules.ProgramMax" aria-required="true"
                data-val-required="Enter your program, e.g. BSCS."
                data-val-length="Program must be 100 characters or fewer."
@@ -62,7 +66,8 @@
 </div>
 
 <div class="form-grid">
-    <label class="field"><span class="lbl">Year level <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">Year level <span class="req" aria-hidden="true">*</span></span>
         <select asp-for="YearLevel" asp-items="@(new SelectList(FormRules.YearLevels))" aria-required="true"
                 data-val-required="Select your year level."
                 data-val-range="Year level must be from 1 to 5."
@@ -72,7 +77,8 @@
         </select>
         <span asp-validation-for="YearLevel" class="field-error"></span>
     </label>
-    <label class="field"><span class="lbl">GWA <span class="req" aria-hidden="true">*</span></span>
+    <label class="field">
+        <span class="lbl">GWA <span class="req" aria-hidden="true">*</span></span>
         <input asp-for="Gwa" inputmode="decimal" placeholder="1.00 to 5.00" aria-required="true"
                data-val-required="Enter your GWA."
                data-val-number="Enter your GWA as a number, e.g. 1.75."
@@ -84,10 +90,60 @@
     </label>
 </div>
 
-<label class="field"><span class="lbl">Annual household income <span class="req" aria-hidden="true">*</span></span>
+<label class="field">
+    <span class="lbl">Annual household income <span class="req" aria-hidden="true">*</span></span>
     <select asp-for="IncomeBracket" asp-items="@(new SelectList(incomes))" aria-required="true"
             data-val-required="Select your income bracket.">
         <option value="">Select income bracket</option>
     </select>
     <span asp-validation-for="IncomeBracket" class="field-error"></span>
 </label>
+
+<label class="field">
+    <span class="lbl">Enrollment status <span class="req" aria-hidden="true">*</span></span>
+    <select asp-for="EnrollmentStatus" id="enrollmentStatusSelect" onchange="toggleAcademicTerm()" aria-required="true"
+            data-val-required="Select your enrollment status.">
+        <option value="">Select enrollment status</option>
+        <option value="Enrolled">Enrolled</option>
+        <option value="LOA">Leave of Absence (LOA)</option>
+        <option value="Not Enrolled">Not Enrolled</option>
+    </select>
+    <span class="hint">Students marked as Not Enrolled cannot submit scholarship applications.</span>
+    <span asp-validation-for="EnrollmentStatus" class="field-error"></span>
+</label>
+
+<div class="form-grid" id="academicTermContainer">
+    <label class="field">
+        <span class="lbl">School year <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="EnrolledSchoolYear">
+            <option value="">Select school year</option>
+            <option value="2025-2026">2025-2026</option>
+            <option value="2026-2027">2026-2027</option>
+            <option value="2027-2028">2027-2028</option>
+        </select>
+        <span asp-validation-for="EnrolledSchoolYear" class="field-error"></span>
+    </label>
+    <label class="field">
+        <span class="lbl">Semester <span class="req" aria-hidden="true">*</span></span>
+        <select asp-for="EnrolledSemester">
+            <option value="">Select semester</option>
+            <option value="1st Semester">1st Semester</option>
+            <option value="2nd Semester">2nd Semester</option>
+            <option value="Summer">Summer</option>
+        </select>
+        <span asp-validation-for="EnrolledSemester" class="field-error"></span>
+    </label>
+</div>
+
+<script>
+    function toggleAcademicTerm() {
+        const selectEl = document.getElementById('enrollmentStatusSelect');
+        const termContainer = document.getElementById('academicTermContainer');
+        if (!(selectEl instanceof HTMLSelectElement) || !termContainer) return;
+
+        const status = selectEl.value;
+        termContainer.style.display = (status === 'Enrolled' || status === 'LOA') ? '' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', toggleAcademicTerm);
+</script>
+

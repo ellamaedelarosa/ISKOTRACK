@@ -15,15 +15,18 @@ public class ApplicationDocumentsController : Controller
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
+    private readonly NotificationService _notifications;
 
     public ApplicationDocumentsController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        NotificationService notifications)
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
+        _notifications = notifications;
     }
 
     public async Task<IActionResult> Index(int applicationId)
@@ -367,8 +370,45 @@ public class ApplicationDocumentsController : Controller
                 });
         }
 
+        var previousStatus = document.Status;
+
         document.Status = normalizedStatus;
         document.AdminRemarks = adminRemarks;
+
+        if (normalizedStatus != previousStatus &&
+            normalizedStatus != ApplicationDocumentStatuses.Pending)
+        {
+            var owner = await _context.Applications
+                .AsNoTracking()
+                .Where(item =>
+                    item.ApplicationId == document.ApplicationId)
+                .Select(item => new
+                {
+                    item.StudentProfile!.UserId,
+                    ScholarshipTitle = item.Scholarship!.Title
+                })
+                .FirstOrDefaultAsync();
+
+            var requirementName = await _context.ScholarshipRequirements
+                .AsNoTracking()
+                .Where(item =>
+                    item.RequirementId == document.RequirementId)
+                .Select(item => item.Name)
+                .FirstOrDefaultAsync();
+
+            if (owner != null)
+            {
+                _notifications.DocumentReviewed(
+                    owner.UserId,
+                    requirementName ?? "A document",
+                    owner.ScholarshipTitle,
+                    normalizedStatus,
+                    adminRemarks,
+                    Url.Action(
+                        nameof(Index),
+                        new { applicationId = document.ApplicationId }));
+            }
+        }
 
         await _context.SaveChangesAsync();
 

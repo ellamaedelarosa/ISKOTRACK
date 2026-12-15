@@ -15,6 +15,9 @@ namespace ISKOTrack.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
 
+        private static readonly string[] AllowedEnrollmentStatuses =
+            { "Enrolled", "LOA", "Not Enrolled" };
+
         public StudentProfilesController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager)
@@ -51,6 +54,35 @@ namespace ISKOTrack.Controllers
                 ModelState.AddModelError(
                     nameof(StudentProfile.IncomeBracket),
                     "Choose an income bracket from the list.");
+            }
+
+            if (!AllowedEnrollmentStatuses.Contains(profile.EnrollmentStatus))
+            {
+                ModelState.AddModelError(
+                    nameof(StudentProfile.EnrollmentStatus),
+                    "Choose a valid enrollment status.");
+            }
+
+            if (profile.EnrollmentStatus == "Enrolled" || profile.EnrollmentStatus == "LOA")
+            {
+                if (string.IsNullOrWhiteSpace(profile.EnrolledSchoolYear))
+                {
+                    ModelState.AddModelError(
+                        nameof(StudentProfile.EnrolledSchoolYear),
+                        "Select your School Year.");
+                }
+
+                if (string.IsNullOrWhiteSpace(profile.EnrolledSemester))
+                {
+                    ModelState.AddModelError(
+                        nameof(StudentProfile.EnrolledSemester),
+                        "Select your Semester.");
+                }
+            }
+            else
+            {
+                profile.EnrolledSchoolYear = null;
+                profile.EnrolledSemester = null;
             }
         }
 
@@ -106,7 +138,7 @@ namespace ISKOTrack.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             [Bind(
-                "StudentNumber,Campus,College,Program,YearLevel,Gwa,IncomeBracket")]
+                "StudentNumber,Campus,College,Program,YearLevel,Gwa,IncomeBracket,EnrollmentStatus,EnrolledSchoolYear,EnrolledSemester")]
             StudentProfile profile)
         {
             var userId = CurrentUserId();
@@ -183,7 +215,7 @@ namespace ISKOTrack.Controllers
         public async Task<IActionResult> Edit(
             int id,
             [Bind(
-                "StudentProfileId,StudentNumber,Campus,College,Program,YearLevel,Gwa,IncomeBracket")]
+                "StudentProfileId,StudentNumber,Campus,College,Program,YearLevel,Gwa,IncomeBracket,EnrollmentStatus,EnrolledSchoolYear,EnrolledSemester")]
             StudentProfile profile)
         {
             if (id != profile.StudentProfileId)
@@ -236,6 +268,9 @@ namespace ISKOTrack.Controllers
             existingProfile.YearLevel = profile.YearLevel;
             existingProfile.Gwa = profile.Gwa;
             existingProfile.IncomeBracket = profile.IncomeBracket;
+            existingProfile.EnrollmentStatus = profile.EnrollmentStatus;
+            existingProfile.EnrolledSchoolYear = profile.EnrolledSchoolYear;
+            existingProfile.EnrolledSemester = profile.EnrolledSemester;
 
             await _context.SaveChangesAsync();
 
@@ -275,14 +310,11 @@ namespace ISKOTrack.Controllers
                     item.StudentProfileId == id &&
                     item.UserId == userId);
 
-            if (profile == null)
+            if (profile != null)
             {
-                return NotFound();
+                _context.StudentProfiles.Remove(profile);
+                await _context.SaveChangesAsync();
             }
-
-            _context.StudentProfiles.Remove(profile);
-            await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Index));
         }
     }

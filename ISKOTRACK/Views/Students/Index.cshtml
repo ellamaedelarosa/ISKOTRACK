@@ -6,6 +6,13 @@
     var rows = Model.ToList();
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" style="margin-bottom: 1rem;">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
 @if (rows.Count == 0)
 {
     <div class="empty-card">
@@ -34,12 +41,14 @@ else
                         <th scope="col">Year</th>
                         <th scope="col">GWA</th>
                         <th scope="col">Profile</th>
+                        <th scope="col">Enrollment Status</th>
+                        <th scope="col">Update Enrollment</th>
                     </tr>
                 </thead>
                 <tbody id="student-list">
                     @foreach (var row in rows)
                     {
-                        <tr data-search="@((row.Name + " " + row.StudentNumber + " " + row.Email + " " + row.Program).ToLowerInvariant())">
+                        <tr data-search="@((row.Name + " " + row.StudentNumber + " " + row.Email + " " + row.Program + " " + row.EnrollmentStatus).ToLowerInvariant())">
                             <td><span class="strong">@row.Name</span></td>
                             <td>@(row.StudentNumber ?? "—")</td>
                             <td>@row.Email</td>
@@ -54,6 +63,61 @@ else
                                 else
                                 {
                                     <span class="chip chip-neutral">Not set up</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!row.HasProfile)
+                                {
+                                    <span class="chip chip-neutral">—</span>
+                                }
+                                else if (row.EnrollmentStatus == "Enrolled")
+                                {
+                                    <span class="chip chip-good">
+                                        Enrolled (@(row.EnrolledSchoolYear ?? "N/A") | @(row.EnrolledSemester ?? "N/A"))
+                                    </span>
+                                }
+                                else if (row.EnrollmentStatus == "LOA")
+                                {
+                                    <span class="chip chip-warn">
+                                        LOA (@(row.EnrolledSchoolYear ?? "N/A") | @(row.EnrolledSemester ?? "N/A"))
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="chip chip-bad">Not Enrolled</span>
+                                }
+                            </td>
+                            <td>
+                                @if (row.HasProfile && row.StudentProfileId.HasValue)
+                                {
+                                    <form asp-controller="Students" asp-action="UpdateEnrollmentStatus" method="post" style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="studentProfileId" value="@row.StudentProfileId.Value" />
+
+                                        <select name="status" class="input" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+                                            <option value="Enrolled" selected="@(row.EnrollmentStatus == "Enrolled")">Enrolled</option>
+                                            <option value="LOA" selected="@(row.EnrollmentStatus == "LOA")">LOA</option>
+                                            <option value="Not Enrolled" selected="@(row.EnrollmentStatus == "Not Enrolled")">Not Enrolled</option>
+                                        </select>
+
+                                        <select name="schoolYear" class="input" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+                                            <option value="2025-2026" selected="@(row.EnrolledSchoolYear == "2025-2026")">2025-2026</option>
+                                            <option value="2026-2027" selected="@(row.EnrolledSchoolYear == "2026-2027" || string.IsNullOrEmpty(row.EnrolledSchoolYear))">2026-2027</option>
+                                            <option value="2027-2028" selected="@(row.EnrolledSchoolYear == "2027-2028")">2027-2028</option>
+                                        </select>
+
+                                        <select name="semester" class="input" style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+                                            <option value="1st Semester" selected="@(row.EnrolledSemester == "1st Semester" || string.IsNullOrEmpty(row.EnrolledSemester))">1st Sem</option>
+                                            <option value="2nd Semester" selected="@(row.EnrolledSemester == "2nd Semester")">2nd Sem</option>
+                                            <option value="Summer" selected="@(row.EnrolledSemester == "Summer")">Summer</option>
+                                        </select>
+
+                                        <button type="submit" class="btn btn-primary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;">Save</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span style="opacity: 0.6; font-size: 0.85rem;">Waiting for profile</span>
                                 }
                             </td>
                         </tr>

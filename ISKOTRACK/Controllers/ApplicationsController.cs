@@ -1,5 +1,6 @@
 using ISKOTrack.Data;
 using ISKOTrack.Models;
+using ISKOTrack.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +13,16 @@ public class ApplicationsController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly NotificationService _notifications;
 
     public ApplicationsController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        NotificationService notifications)
     {
         _context = context;
         _userManager = userManager;
+        _notifications = notifications;
     }
 
     public async Task<IActionResult> Index()
@@ -294,6 +298,8 @@ public class ApplicationsController : Controller
         }
 
         var application = await _context.Applications
+            .Include(item => item.StudentProfile)
+            .Include(item => item.Scholarship)
             .FirstOrDefaultAsync(item =>
                 item.ApplicationId == id);
 
@@ -301,6 +307,8 @@ public class ApplicationsController : Controller
         {
             return NotFound();
         }
+
+        var previousStatus = application.Status;
 
         var newStatus = ApplicationStatuses.Normalize(status);
 
@@ -350,6 +358,18 @@ public class ApplicationsController : Controller
                 Remarks = remarks
             });
 
+        if (application.StudentProfile != null
+            && newStatus != previousStatus)
+        {
+            _notifications.ApplicationStatusChanged(
+                application.StudentProfile.UserId,
+                application,
+                application.Scholarship?.Title ?? "your scholarship",
+                newStatus,
+                remarks,
+                Url.Action(nameof(Details), new { id }));
+        }
+
         await _context.SaveChangesAsync();
 
         TempData["Success"] = "Application status updated.";
@@ -386,6 +406,11 @@ public class ApplicationsController : Controller
         StudentProfile profile)
     {
         var today = DateTime.Today;
+        
+        if (profile.EnrollmentStatus == "Not Enrolled")
+        {
+            return "You cannot apply while your enrollment status is set to Not Enrolled. Update your Student Profile to Enrolled or Leave of Absence (LOA) first.";
+        }
 
         if (!scholarship.IsPublished)
         {

@@ -34,6 +34,7 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection(Email
 builder.Services.AddMemoryCache();
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<EmailCodeService>();
+builder.Services.AddScoped<NotificationService>();
 
 builder.Services.AddControllersWithViews();
 

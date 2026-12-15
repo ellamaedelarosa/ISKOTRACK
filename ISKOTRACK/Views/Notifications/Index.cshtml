@@ -1,0 +1,58 @@
+@model IEnumerable<ISKOTrack.Models.Notification>
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Notifications";
+    ViewData["Active"] = "notifications";
+    var items = Model.ToList();
+    var unread = items.Count(item => !item.IsRead);
+}
+@section Crumbs {
+    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / Notifications
+}
+
+@if (items.Count == 0)
+{
+    <div class="empty-card">
+        <div class="strong-line">You have no notifications yet.</div>
+        <div>You will be notified when an application or document is reviewed, when a new announcement is posted, and when a saved scholarship is about to close.</div>
+        <a class="btn" asp-controller="Scholarships" asp-action="Index">Browse scholarships</a>
+    </div>
+}
+else
+{
+    <section class="card">
+        <div class="row between">
+            <p class="note">@(unread == 0 ? "You are all caught up." : unread + (unread == 1 ? " unread notification." : " unread notifications."))</p>
+            @if (unread > 0)
+            {
+                <form asp-action="MarkAllRead" method="post">
+                    <button type="submit" class="btn secondary small">Mark all as read</button>
+                </form>
+            }
+        </div>
+        <ul class="notif-list">
+            @foreach (var item in items)
+            {
+                <li class="notif @(item.IsRead ? null : "unread")">
+                    <span class="notif-dot" aria-hidden="true"></span>
+                    <div class="grow">
+                        <div class="row tight">
+                            <a class="notif-title" asp-action="Open" asp-route-id="@item.NotificationId">@item.Title</a>
+                            <span class="chip @NotificationKinds.Chip(item.Kind)">@NotificationKinds.Label(item.Kind)</span>
+                            @if (!item.IsRead)
+                            {
+                                <span class="sr-only">Unread</span>
+                            }
+                        </div>
+                        <p class="notif-text">@item.Message</p>
+                        <div class="meta">@item.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</div>
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (items.Count == 100)
+        {
+            <p class="note">Showing your 100 most recent notifications.</p>
+        }
+    </section>
+}

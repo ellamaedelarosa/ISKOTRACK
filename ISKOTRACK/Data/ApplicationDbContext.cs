@@ -41,6 +41,8 @@ public class ApplicationDbContext
         SavedScholarships
     { get; set; } = null!;
 
+    public DbSet<Notification> Notifications { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -164,5 +166,28 @@ public class ApplicationDbContext
             .WithMany()
             .HasForeignKey(saved => saved.ScholarshipId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Notification>()
+            .HasOne(notification => notification.User)
+            .WithMany()
+            .HasForeignKey(notification => notification.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Notification>()
+            .HasIndex(notification => new
+            {
+                notification.UserId,
+                notification.IsRead,
+                notification.CreatedAtUtc
+            });
+
+        builder.Entity<Notification>()
+            .HasIndex(notification => new
+            {
+                notification.UserId,
+                notification.DedupeKey
+            })
+            .IsUnique()
+            .HasFilter("[DedupeKey] IS NOT NULL");
     }
 }

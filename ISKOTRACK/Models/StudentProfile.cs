@@ -57,4 +57,18 @@ public class StudentProfile
     [StringLength(100)]
     [Display(Name = "Income Bracket")]
     public string IncomeBracket { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(20)]
+    [Display(Name = "Enrollment Status")]
+    public string EnrollmentStatus { get; set; } = "Not Enrolled";
+
+    [StringLength(20)]
+    [Display(Name = "School Year")]
+    public string? EnrolledSchoolYear { get; set; }
+
+    [StringLength(20)]
+    [Display(Name = "Semester")]
+    public string? EnrolledSemester { get; set; }
+
 }

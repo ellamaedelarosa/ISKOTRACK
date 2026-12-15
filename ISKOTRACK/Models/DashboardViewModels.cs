@@ -75,5 +75,10 @@ namespace ISKOTrack.Models
         public int? YearLevel { get; set; }
         public decimal? Gwa { get; set; }
         public bool HasProfile { get; set; }
+        public int? StudentProfileId { get; set; }
+        public string EnrollmentStatus { get; set; } = "Not Enrolled";
+        public string? EnrolledSchoolYear { get; set; }
+        public string? EnrolledSemester { get; set; }
+
     }
 }

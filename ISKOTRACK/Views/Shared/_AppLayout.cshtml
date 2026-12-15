@@ -38,12 +38,14 @@
                     <a asp-area="" asp-controller="Scholarships" asp-action="Index" class="@Cls("scholarships")" aria-current="@Cur("scholarships")"><partial name="_Icon" model='"sch"' />Scholarships</a>
                     <a asp-area="" asp-controller="Students" asp-action="Index" class="@Cls("students")" aria-current="@Cur("students")"><partial name="_Icon" model='"users"' />Students</a>
                     <a asp-area="" asp-controller="Announcements" asp-action="Index" class="@Cls("announcements")" aria-current="@Cur("announcements")"><partial name="_Icon" model='"bell"' />Announcements</a>
+                    <a asp-area="" asp-controller="Reports" asp-action="Index" class="@Cls("reports")" aria-current="@Cur("reports")"><partial name="_Icon" model='"chart"' />Reports</a>
                 }
                 else
                 {
                     <a asp-area="" asp-controller="Applications" asp-action="Index" class="@Cls("applications")" aria-current="@Cur("applications")"><partial name="_Icon" model='"doc"' />Applications</a>
                     <a asp-area="" asp-controller="Scholarships" asp-action="Index" class="@Cls("scholarships")" aria-current="@Cur("scholarships")"><partial name="_Icon" model='"sch"' />Scholarships</a>
                     <a asp-area="" asp-controller="StudentProfiles" asp-action="Index" class="@Cls("profile")" aria-current="@Cur("profile")"><partial name="_Icon" model='"card"' />Profile Management</a>
+                    <a asp-area="" asp-controller="Notifications" asp-action="Index" class="@Cls("notifications")" aria-current="@Cur("notifications")"><partial name="_Icon" model='"bell"' />Notifications</a>
                 }
                 <a asp-area="Identity" asp-page="/Account/Manage/Index" class="@Cls("settings")" aria-current="@Cur("settings")"><partial name="_Icon" model='"gear"' />Settings</a>
             </nav>
@@ -58,6 +60,7 @@
                     @if (ViewData["HideTitle"] is not true) { <h1>@heading</h1> }
                 </div>
                 <div class="head-right">
+                    @await Component.InvokeAsync("NotificationBell")
                     <span class="role-pill @(isAdmin ? "admin" : null)">@(isAdmin ? "Admin" : "Student")</span>
                     <div class="who">
                         <span class="avatar" aria-hidden="true">@initials</span>
