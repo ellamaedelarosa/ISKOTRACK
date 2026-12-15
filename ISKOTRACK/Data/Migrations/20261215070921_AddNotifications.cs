@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ISKOTrack.Data.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class AddNotifications : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
@@ -50,7 +50,7 @@ namespace ISKOTrack.Data.Migrations
                 columns: new[] { "UserId", "IsRead", "CreatedAtUtc" });
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(

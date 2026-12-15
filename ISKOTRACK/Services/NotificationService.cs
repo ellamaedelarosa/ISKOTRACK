@@ -123,9 +123,7 @@ public class NotificationService
             .CountAsync(item => item.UserId == userId && !item.IsRead);
     }
 
-    // Creates "closing soon" reminders for scholarships the student saved
-    // and has not applied to. Runs at most once an hour per student, and
-    // each scholarship and deadline reminds only once.
+  
     public async Task SyncDeadlineRemindersAsync(string userId)
     {
         var cacheKey = "notifications:sync:" + userId;

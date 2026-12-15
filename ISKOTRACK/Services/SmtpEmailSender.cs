@@ -39,7 +39,7 @@ namespace ISKOTrack.Services
             message.Subject = subject;
             message.Headers.Add("X-Auto-Response-Suppress", "OOF, AutoReply");
 
-            // Magdagdag ng malinis na security footer sa HTML
+            
             var fullHtml = $@"
                 {htmlMessage}
                 <hr style=""border:none;border-top:1px solid #e5e7eb;margin:24px 0 12px;"" />
@@ -48,7 +48,7 @@ namespace ISKOTrack.Services
                     If you did not request this email, you may safely ignore it.
                 </p>";
 
-            // Gumawa ng Plain-Text fallback mula sa HTML para bumaba ang spam score
+          
             var plainText = BuildPlainText(htmlMessage)
                 + $"\n\n---\nThis is an automated security message from {_settings.FromName}. If you did not request this email, you may safely ignore it.";
 

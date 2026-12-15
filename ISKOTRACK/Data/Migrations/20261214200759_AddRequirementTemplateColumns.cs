@@ -4,10 +4,10 @@
 
 namespace ISKOTrack.Data.Migrations
 {
-    /// <inheritdoc />
+   /// <inheritdoc />
     public partial class AddRequirementTemplateColumns : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
@@ -25,7 +25,7 @@ namespace ISKOTrack.Data.Migrations
                 nullable: true);
         }
 
-        /// <inheritdoc />
+        
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
