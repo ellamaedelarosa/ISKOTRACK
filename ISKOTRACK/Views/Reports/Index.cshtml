@@ -1,0 +1,122 @@
+@model ReportViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Reports";
+    ViewData["Active"] = "reports";
+    string Pct(double? value) => value.HasValue ? value.Value.ToString("0.#") + "%" : "n/a";
+    string Days(double? value) => value.HasValue ? value.Value.ToString("0.#") + (value.Value == 1 ? " day" : " days") : "n/a";
+}
+@section Crumbs {
+    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / Reports
+}
+
+<form method="get" asp-action="Index" class="card filters report-filters">
+    <div class="row">
+        <label class="field">
+            <span>Submitted from</span>
+            <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+        </label>
+        <label class="field">
+            <span>Submitted until</span>
+            <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+        </label>
+        <label class="field">
+            <span>Scholarship</span>
+            <select name="scholarshipId">
+                <option value="">All scholarships</option>
+                @foreach (var option in Model.ScholarshipOptions)
+                {
+                    <option value="@option.Key" selected="@(Model.ScholarshipId == option.Key)">@option.Value</option>
+                }
+            </select>
+        </label>
+        <div class="row tight report-actions">
+            <button type="submit" class="btn">Apply filters</button>
+            <a class="btn secondary" asp-action="Index">Reset</a>
+        </div>
+    </div>
+    <div class="row tight report-actions">
+        <a class="btn secondary small" asp-action="Export" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-scholarshipId="@Model.ScholarshipId">Download CSV</a>
+        <button type="button" class="btn secondary small" onclick="window.print()">Print</button>
+        <span class="note">The filters use the date an application was submitted.</span>
+    </div>
+</form>
+
+<div class="stat-grid four">
+    <div class="stat"><div class="l">Applications</div><div class="n">@Model.Total</div><div class="s">from @Model.UniqueApplicants @(Model.UniqueApplicants == 1 ? "student" : "students")</div></div>
+    <div class="stat"><div class="l">Approval rate</div><div class="n">@Pct(Model.ApprovalRate)</div><div class="s">@Model.Approved approved, @Model.Rejected rejected</div></div>
+    <div class="stat"><div class="l">Average time to decision</div><div class="n">@Days(Model.AverageDaysToDecision)</div><div class="s">from submission to approve or reject</div></div>
+    <div class="stat"><div class="l">Approved scholars</div><div class="n">@Model.ApprovedScholars</div><div class="s">@Model.RegisteredStudents registered, @Model.CompletedProfiles with a profile</div></div>
+</div>
+
+@if (Model.Total == 0)
+{
+    <div class="empty-card">
+        <div class="strong-line">No applications match these filters.</div>
+        <div>Try a wider date range or choose all scholarships.</div>
+    </div>
+}
+else
+{
+    <div class="dash-cols">
+        <section class="card">
+            <h2>Applications by status</h2>
+            <partial name="_ReportBars" model="Model.ByStatus" />
+        </section>
+        <section class="card">
+            <h2>@Model.MonthlyTitle</h2>
+            <partial name="_ReportBars" model="Model.ByMonth" />
+        </section>
+        <section class="card">
+            <h2>Applicants by college</h2>
+            <partial name="_ReportBars" model="Model.ByCollege" />
+        </section>
+        <section class="card">
+            <h2>Applicants by campus</h2>
+            <partial name="_ReportBars" model="Model.ByCampus" />
+        </section>
+        <section class="card">
+            <h2>Applicants by year level</h2>
+            <partial name="_ReportBars" model="Model.ByYearLevel" />
+        </section>
+    </div>
+
+    <div class="card table-card">
+        <h2 class="card-head">By scholarship</h2>
+        <div class="table-wrap">
+            <table class="maroon-head">
+                <caption class="sr-only">Applications per scholarship</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Scholarship</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Pending</th>
+                        <th scope="col">Under review</th>
+                        <th scope="col">Approved</th>
+                        <th scope="col">Rejected</th>
+                        <th scope="col">Withdrawn</th>
+                        <th scope="col">Approval rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.ByScholarship)
+                    {
+                        <tr>
+                            <td>
+                                <a class="strong" asp-controller="Scholarships" asp-action="Details" asp-route-id="@row.ScholarshipId">@row.Title</a>
+                                <div class="meta">@row.Provider</div>
+                            </td>
+                            <td><span class="strong">@row.Total</span></td>
+                            <td>@row.Pending</td>
+                            <td>@row.UnderReview</td>
+                            <td>@row.Approved</td>
+                            <td>@row.Rejected</td>
+                            <td>@row.Withdrawn</td>
+                            <td>@Pct(row.ApprovalRate)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -493,3 +493,33 @@ img.doc-preview { height: auto; max-height: 420px; object-fit: contain; }
 .resend-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
 .link-button { background: none; border: 0; padding: 0; min-height: 36px; color: var(--maroon-700); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .link-button:hover { color: var(--maroon-800); }
+
+
+/* Notifications and reports */
+.bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: var(--maroon-700); }
+.bell:hover { background: var(--gold-200); }
+.bell-count { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.notif-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.notif { display: flex; gap: 14px; align-items: flex-start; padding: 16px 4px; border-bottom: 1px solid var(--row-line); }
+.notif:last-child { border-bottom: 0; }
+.notif .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.notif-dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: transparent; }
+.notif.unread .notif-dot { background: var(--maroon-700); }
+.notif-title { font-weight: 600; color: var(--ink); }
+.notif.unread .notif-title { font-weight: 700; }
+.notif-title:hover { text-decoration: underline; }
+.notif-text { font-size: 14px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.report-filters { gap: 14px; }
+.report-filters .field { min-width: 180px; }
+.report-filters .report-actions { align-self: flex-end; }
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.bars li { display: grid; grid-template-columns: minmax(90px, 150px) 1fr 40px; gap: 12px; align-items: center; font-size: 14px; }
+.bar-label { color: var(--ink-2); overflow-wrap: anywhere; }
+.bar-track { height: 12px; border-radius: 999px; background: var(--ground-2); overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--maroon-700); }
+.bar-n { text-align: right; font-weight: 600; color: var(--ink); }
+@media print {
+  .sidebar, .report-filters, .skip-link, .bell { display: none !important; }
+  .app { display: block; }
+  .card, .stat { break-inside: avoid; }
+}

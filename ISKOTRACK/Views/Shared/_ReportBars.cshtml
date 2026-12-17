@@ -1,0 +1,22 @@
+@model List<ISKOTrack.Models.ReportCount>
+@{
+    var max = Model.Count == 0 ? 0 : Model.Max(item => item.Count);
+}
+@if (max == 0)
+{
+    <p class="note">No data for this selection.</p>
+}
+else
+{
+    <ul class="bars">
+        @foreach (var item in Model)
+        {
+            var pct = item.Count == 0 ? 0 : Math.Max(3, (int)Math.Round(item.Count * 100.0 / max));
+            <li>
+                <span class="bar-label">@item.Label</span>
+                <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width: @(pct)%"></span></span>
+                <span class="bar-n">@item.Count</span>
+            </li>
+        }
+    </ul>
+}
